@@ -52,7 +52,10 @@ recovery:
   # the provider that just failed, is skipped. Empty means no backup.
   # One model per provider, so whichever other key you have can take over.
   fallback_models:
-    [claude-sonnet-5-5, gpt-6.1-terra, gemini-3.8-flash, deepseek-v4-pro]
+    - claude-sonnet-5-5
+    - gpt-6.1-terra
+    - gemini-3.8-flash
+    - deepseek-v4-pro
   rules:
     timeout: {retries: 1, wait_s: 0}
     rate_limit: {retries: 1, wait_s: 10}
