@@ -23,7 +23,7 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, system: windows }
-          - { os: macos-latest, system: mac-apple-silicon }
+          - { os: macos-15, system: mac-apple-silicon }
           - { os: macos-15-intel, system: mac-intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -82,6 +82,12 @@ jobs:
           if (Test-Path report.json) { Get-Content report.json }
           if ($test.ExitCode -ne 0) { exit 1 }
 
+      - name: oldest macOS every bundled library accepts
+        if: runner.os == 'macOS'
+        run: |
+          find "dist/AI Trading Room.app" -type f \( -name '*.so' -o -name '*.dylib' -o -perm +111 \) -print0 |
+            xargs -0 -n 1 vtool -show-build 2>/dev/null |
+            awk '/minos/ { print $2 }' | sort -V | uniq -c | tail -5
       - name: macOS disk image
         if: runner.os == 'macOS'
         run: |
