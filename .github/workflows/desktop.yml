@@ -53,6 +53,14 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      # cryptography has no ready-made build for Intel Macs. Linked to Homebrew's
+      # OpenSSL it would clash with Python's own inside the app, so build it in.
+      - name: cryptography with its own OpenSSL
+        if: matrix.system == 'mac-intel'
+        run: |
+          uv cache clean cryptography
+          echo "OPENSSL_STATIC=1" >> "$GITHUB_ENV"
+          echo "OPENSSL_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
       - run: uv sync --frozen --group desktop
       - run: uv run pytest -q tests/desktop
       - run: uv run pyinstaller --noconfirm --log-level WARN desktop/trading-room.spec
