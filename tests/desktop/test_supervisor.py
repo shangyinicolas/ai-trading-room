@@ -154,6 +154,8 @@ def test_a_service_ends_when_asked_or_when_the_app_is_gone(
             stop_file.touch()
         else:
             leave.touch()
+            # On Unix an ended program stays listed until its parent collects it.
+            process.wait(10)
         _until(done.exists)
     finally:
         leave.touch()
