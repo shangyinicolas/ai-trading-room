@@ -20,7 +20,7 @@ one minute, nothing to install.
 No model was called. The demo's buy rule is there to show the flow and is not a
 strategy.</sub>
 
-[Online demo](https://shangyinicolas.github.io/ai-trading-room/) · [Quick start](#quick-start) · [Guide](docs/guide.md) ·
+[Online demo](https://shangyinicolas.github.io/ai-trading-room/) · [Desktop app](#desktop-app) · [Quick start](#quick-start) · [Guide](docs/guide.md) ·
 [Architecture](docs/architecture.md) · [Config reference](docs/config-reference.md)
 
 > **This is software, not investment advice.** It is an engineering project and
@@ -79,9 +79,24 @@ Outside meetings, a rule-only **guard** watches stops, a **news monitor** can ca
 a meeting, a **strategy library** of nine public rules keeps a shadow ledger, and a
 **coach** reviews the week. Details: [docs/architecture.md](docs/architecture.md).
 
+## Desktop app
+
+An installer for Windows and macOS: no Python, no terminal, no browser. Get it from
+the [latest release](https://github.com/shangyinicolas/ai-trading-room/releases/latest).
+
+| System | File |
+| --- | --- |
+| Windows 10 or 11 | `...-windows-setup.exe` |
+| Mac with Apple silicon | `...-mac-apple-silicon.dmg` |
+| Mac with Intel | `...-mac-intel.dmg` |
+
+The installers are not signed, so the system warns about an unknown developer the
+first time. How to open them, and where the app keeps its files:
+[Desktop app guide](docs/desktop.md).
+
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/) and Node.js 24.
+To run it from source, you need [uv](https://docs.astral.sh/uv/) and Node.js 24.
 
 ```
 git clone https://github.com/shangyinicolas/ai-trading-room.git

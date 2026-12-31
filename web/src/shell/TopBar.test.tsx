@@ -180,3 +180,25 @@ describe("TopBar", () => {
     await waitFor(() => expect(mocks.summary).toHaveBeenCalled());
   });
 });
+
+describe("inside the desktop app", () => {
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState(null, "", "/");
+    delete window.pywebview;
+  });
+
+  it("offers the app's setup page in place of logging out", async () => {
+    mocks.summary.mockResolvedValue(null);
+    mocks.reflections.mockResolvedValue({ pending: 0 });
+    mocks.meetings.mockResolvedValue([]);
+    mockWidth(false);
+    const openSetup = vi.fn().mockResolvedValue(undefined);
+    window.history.replaceState(null, "", "/?app=desktop");
+    window.pywebview = { api: { open_setup: openSetup } };
+    render(<Harness onNavigate={() => {}} />);
+    expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "App setup" }));
+    expect(openSetup).toHaveBeenCalledOnce();
+  });
+});

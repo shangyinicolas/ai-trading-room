@@ -31,6 +31,7 @@ from backend.watchlist import ListService
 from core.bind import bind_host
 from core.calendar import TradingCalendar
 from core.clock import Clock, SystemClock
+from core.paths import CODE_ROOT, project_root
 from core.secrets import Secrets, load_secrets, trading_token
 from core.settings import (
     BrokerSettings,
@@ -83,7 +84,7 @@ from scheduler.settings import SchedulerSettings
 from strategylab.service import StrategyLabService
 from trackrecord.service import TrackRecordService, absolute_symbols_for
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = project_root()
 logger = logging.getLogger("backend")
 
 
@@ -288,7 +289,6 @@ async def build_services(
     data_clients = await open_data_clients(
         stack,
         config.config_dir,
-        PROJECT_ROOT,
         in_process=embedded_fake_broker,
         broker_readonly=readonly_client,
     )
@@ -790,7 +790,7 @@ async def main(argv: list[str] | None = None) -> None:
         services = await build_services(
             config, secrets, stack, embedded_fake_broker=args.embedded_fake_broker
         )
-        dist = PROJECT_ROOT / "web" / "dist"
+        dist = CODE_ROOT / "web" / "dist"
         app = create_app(
             services,
             secrets,

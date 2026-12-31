@@ -17,6 +17,7 @@ from mcp.server import MCPServer
 
 from core.calendar import TradingCalendar
 from core.clock import SystemClock
+from core.paths import project_root
 from core.settings import load_settings
 from mcp_servers.data.breadth_source import BreadthSource
 from mcp_servers.data.fallback import FallbackQuotes, QuoteSource
@@ -32,7 +33,7 @@ from mcp_servers.data.settings import DataSettings
 from mcp_servers.data.social_source import SocialSource
 from mcp_servers.data.yfinance_source import YFinanceSource
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = project_root()
 SERVERS = ("market-data", "fundamentals", "news", "social", "risk-status")
 
 

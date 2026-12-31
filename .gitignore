@@ -16,6 +16,8 @@ STOP
 node_modules/
 web/dist/
 web/dist-demo/
+/build/
+/dist/
 *.log
 .coverage
 htmlcov/

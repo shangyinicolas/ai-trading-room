@@ -17,6 +17,7 @@ const en = {
   history: "History",
   roles: "Roles",
   logOut: "Log out",
+  appSetup: "App setup",
   close: "Close {title}",
   closeBackdrop: "Close {title} backdrop",
   live: "Live",

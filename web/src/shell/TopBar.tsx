@@ -1,4 +1,4 @@
-import { LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { LogOut, Menu, Moon, Plug, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { SummaryOut } from "../api/types.gen";
 import { useI18n } from "../i18n";
@@ -34,6 +34,16 @@ function useCompact(): boolean {
   }, []);
   return compact;
 }
+
+declare global {
+  interface Window {
+    /** Calls into the desktop app (desktop/app.py); absent in a browser. */
+    pywebview?: { api: { open_setup: () => Promise<void> } };
+  }
+}
+
+const inDesktopApp = () =>
+  new URLSearchParams(window.location.search).get("app") === "desktop";
 
 const barButton =
   "flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg";
@@ -170,15 +180,28 @@ export function TopBar({
         >
           {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
         </button>
-        <button
-          type="button"
-          aria-label={t("logOut")}
-          title={t("logOut")}
-          onClick={onLogout}
-          className={barButton}
-        >
-          <LogOut size={16} />
-        </button>
+        {inDesktopApp() ? (
+          // The app logs in by itself, so it offers its setup page instead.
+          <button
+            type="button"
+            aria-label={t("appSetup")}
+            title={t("appSetup")}
+            onClick={() => window.pywebview?.api.open_setup()}
+            className={barButton}
+          >
+            <Plug size={16} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-label={t("logOut")}
+            title={t("logOut")}
+            onClick={onLogout}
+            className={barButton}
+          >
+            <LogOut size={16} />
+          </button>
+        )}
       </div>
       {compact && open && (
         <nav

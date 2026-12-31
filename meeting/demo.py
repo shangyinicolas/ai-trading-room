@@ -191,7 +191,6 @@ async def run_demo(argv: Sequence[str], data_dir: Path | None = None) -> int:
                     await open_data_clients(
                         data_stack,
                         CONFIG_DIR,
-                        PROJECT_ROOT,
                         in_process=True,
                         broker_readonly=readonly_client,
                     )

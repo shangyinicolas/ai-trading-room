@@ -13,7 +13,7 @@ an order or a process works. [CONTRIBUTING.md](CONTRIBUTING.md) applies to you t
 You need [uv](https://docs.astral.sh/uv/) and Node.js 24.
 
 ```
-uv sync
+uv sync --group desktop
 npm --prefix web install
 ```
 

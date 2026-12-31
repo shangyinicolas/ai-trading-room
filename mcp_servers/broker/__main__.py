@@ -15,6 +15,7 @@ from starlette.types import ASGIApp
 from core.bind import bind_host
 from core.calendar import TradingCalendar
 from core.clock import NEW_YORK, Clock, SystemClock
+from core.paths import project_root
 from core.secrets import load_secrets, trading_token
 from core.settings import (
     BrokerSettings,
@@ -36,7 +37,7 @@ from mcp_servers.broker.store import TradingStore
 from mcp_servers.data.models import Unavailable
 from mcp_servers.data.yfinance_source import YFinanceSource
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = project_root()
 logger = logging.getLogger("mcp_servers.broker")
 
 _QUOTE_CACHE_S = 5.0

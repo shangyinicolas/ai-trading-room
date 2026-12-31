@@ -6,7 +6,7 @@ issue first.
 ## Setup
 
 ```
-uv sync
+uv sync --group desktop
 uv run pre-commit install --hook-type pre-commit --hook-type pre-push
 npm --prefix web install
 ```

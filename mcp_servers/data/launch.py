@@ -16,6 +16,7 @@ from mcp import StdioServerParameters
 from mcp.client import Client
 from mcp.server import MCPServer
 
+from core.paths import CODE_ROOT, HOME_ENV, project_root
 from core.settings import ConfigMissingError, load_settings
 from mcp_servers.data.__main__ import SERVERS, build_server
 from mcp_servers.data.servers import build_risk_status_server
@@ -40,24 +41,24 @@ class ClientRisk:
         return {**result.structured_content, "source": "broker"}
 
 
-def server_params(name: str, project_root: Path) -> StdioServerParameters:
+def server_params(name: str) -> StdioServerParameters:
     """How to start one data server as a child process.
 
     MCP passes a child only a few safe variables, so numpy's thread count is set
-    here again: by default it reserves about 380 MB per process on 12 threads.
+    here again: by default it reserves about 380 MB per process on 12 threads. The
+    child also has to be told where this installation keeps its settings.
     """
     return StdioServerParameters(
         command=sys.executable,
         args=["-m", "mcp_servers.data", name],
-        cwd=project_root,
-        env={"OPENBLAS_NUM_THREADS": "1"},
+        cwd=CODE_ROOT,
+        env={"OPENBLAS_NUM_THREADS": "1", HOME_ENV: str(project_root())},
     )
 
 
 async def open_data_clients(
     stack: AsyncExitStack,
     config_dir: Path,
-    project_root: Path,
     *,
     in_process: bool,
     broker_readonly: Client | None = None,
@@ -77,7 +78,7 @@ async def open_data_clients(
             elif in_process:
                 target = build_server(name, config_dir)
             else:
-                target = server_params(name, project_root)
+                target = server_params(name)
             clients[name] = await stack.enter_async_context(Client(target))
         except Exception as error:
             logger.warning("data server %s did not start: %s", name, error)

@@ -30,6 +30,12 @@ dependencies = [
 ]
 
 [dependency-groups]
+desktop = [
+    "pillow>=11",
+    "pyinstaller>=6.22,<7",
+    "pystray>=0.19.5",
+    "pywebview>=6.2,<7",
+]
 dev = [
     "httpx>=0.28",
     "pre-commit>=4",
@@ -65,7 +71,7 @@ select = ["E", "F", "UP", "B", "SIM", "I", "DTZ", "ASYNC", "PT", "RUF", "S"]
 [tool.pyright]
 pythonVersion = "3.12"
 typeCheckingMode = "standard"
-include = ["core", "sizing", "mcp_servers", "meeting", "backend", "universe", "scheduler", "notify", "guard", "sim", "reflection", "newswatch", "trackrecord", "strategylab", "tests"]
+include = ["core", "sizing", "mcp_servers", "meeting", "backend", "universe", "scheduler", "notify", "guard", "sim", "reflection", "newswatch", "trackrecord", "strategylab", "desktop", "tests"]
 exclude = [".venv", ".superpowers", "mcp_servers/data/breadth"]
 strict = ["mcp_servers/broker", "sizing"]
 venvPath = "."

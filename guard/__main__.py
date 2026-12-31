@@ -18,6 +18,7 @@ from mcp.client import Client
 
 from core.calendar import TradingCalendar
 from core.clock import SystemClock
+from core.paths import project_root
 from core.secrets import load_secrets, trading_token
 from core.settings import ConfigMissingError, UniverseSettings, load_settings
 from guard.broker import BrokerOrder, McpGuardBroker, PlaceResult, RiskFlags
@@ -30,7 +31,7 @@ from mcp_servers.data.launch import server_params
 from meeting.broker_gateway import trading_client
 from notify.notifier import notifier_from_secrets
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = project_root()
 logger = logging.getLogger("guard")
 
 
@@ -62,13 +63,11 @@ class _NoGateway:
         raise ConnectionError("not connected")
 
 
-async def _market_client(
-    stack: AsyncExitStack, config_dir: Path, project_root: Path
-) -> Client | None:
+async def _market_client(stack: AsyncExitStack, config_dir: Path) -> Client | None:
     if not (config_dir / "local" / "data.yaml").is_file():
         logger.warning("no data.yaml: stops and take-profits stay unset")
         return None
-    params = server_params("market-data", project_root)
+    params = server_params("market-data")
     try:
         return await stack.enter_async_context(Client(params))
     except Exception as error:
@@ -76,18 +75,18 @@ async def _market_client(
         return None
 
 
-async def run(project_root: Path = PROJECT_ROOT) -> None:
-    config_dir = project_root / "config"
+async def run(root: Path = PROJECT_ROOT) -> None:
+    config_dir = root / "config"
     try:
         settings = load_settings(GuardSettings, "guard", config_dir)
         universe = load_settings(UniverseSettings, "universe", config_dir)
     except ConfigMissingError as error:
         raise SystemExit(str(error)) from error
-    secrets = load_secrets(project_root / ".env")
+    secrets = load_secrets(root / ".env")
     token = trading_token(secrets)
     data_dir = settings.data_dir
     if not data_dir.is_absolute():
-        data_dir = project_root / data_dir
+        data_dir = root / data_dir
     data_dir.mkdir(parents=True, exist_ok=True)
     async with AsyncExitStack() as stack:
         # A short total timeout: pushes must not hold up the next round of sells.
@@ -95,7 +94,7 @@ async def run(project_root: Path = PROJECT_ROOT) -> None:
         notifier = notifier_from_secrets(secrets, http)
         store = await GuardStore.open(data_dir / "guard.db")
         stack.push_async_callback(store.close)
-        market = await _market_client(stack, config_dir, project_root)
+        market = await _market_client(stack, config_dir)
         guard = Guard(
             settings=settings,
             broker=_NoGateway(),

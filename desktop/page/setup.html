@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Trading Room</title>
+<style>
+:root { color-scheme: dark; --bg:#0b1220; --card:#121b2e; --line:#26334d; --ink:#e8eefb; --dim:#9fb0cc; --go:#34d399; --bad:#fca5a5; }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; padding:32px 20px; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI",-apple-system,system-ui,sans-serif; }
+main { width:100%; max-width:640px; }
+h1 { margin:0 0 4px; font-size:26px; }
+p { margin:0 0 8px; color:var(--dim); }
+fieldset { border:0; margin:22px 0 0; padding:0; }
+legend { padding:0; margin-bottom:8px; font-weight:600; }
+.pick { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+.pick label { display:flex; gap:10px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--card); cursor:pointer; }
+.pick label:has(input:checked) { border-color:var(--go); }
+.pick label:has(input:focus-visible), button:focus-visible { outline:2px solid var(--go); outline-offset:2px; }
+input[type=radio] { margin-top:4px; accent-color:var(--go); }
+small { display:block; color:var(--dim); font-size:13px; }
+.more { margin-top:10px; padding:14px; border:1px solid var(--line); border-radius:12px; }
+.key { display:grid; grid-template-columns:110px 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+.key input { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+button { padding:9px 16px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--ink); font:inherit; cursor:pointer; }
+button.go { border-color:var(--go); background:var(--go); color:#06281c; font-weight:600; }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:24px; }
+.bad { color:var(--bad); white-space:pre-wrap; overflow-wrap:anywhere; }
+.spin { width:34px; height:34px; margin:0 auto 18px; border:3px solid var(--line); border-top-color:var(--go); border-radius:50%; animation:turn 1s linear infinite; }
+@keyframes turn { to { transform:rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
+#wait { text-align:center; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="wait" hidden>
+    <div class="spin"></div>
+    <h1>Starting</h1>
+    <p id="step" role="status">Getting ready</p>
+    <p>The first start can take a minute.</p>
+  </section>
+
+  <form id="form" hidden>
+    <h1>AI Trading Room</h1>
+    <p>AI roles debate a trade, you decide with them, and code checks every order.</p>
+
+    <fieldset>
+      <legend>Broker</legend>
+      <div class="pick">
+        <label><input type="radio" name="broker" value="demo">
+          <span>Demo<small>A built-in fake broker with $10,000. No account needed.</small></span></label>
+        <label><input type="radio" name="broker" value="moomoo">
+          <span>moomoo paper account<small>Real quotes, practice money. Needs moomoo OpenD on this computer.</small></span></label>
+      </div>
+      <div class="more" id="opend" hidden>
+        <p id="opendText" role="status"></p>
+        <div class="row" style="margin-top:8px">
+          <button type="button" id="opendStart">Start OpenD</button>
+          <button type="button" id="opendGet">Download OpenD</button>
+        </div>
+        <small style="margin-top:10px">Use one trading room per moomoo account. For a real-money account, read the guide on GitHub first.</small>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>How the roles speak</legend>
+      <div class="pick">
+        <label><input type="radio" name="models" value="scripted">
+          <span>Scripted<small>Free. Shows how a meeting runs; it is not analysis.</small></span></label>
+        <label><input type="radio" name="models" value="real">
+          <span>Real AI models<small>Uses your own API keys. Each meeting costs money.</small></span></label>
+      </div>
+      <div class="more" id="keys" hidden>
+        <p>Fill in at least one. Keys stay on this computer, in the app's own folder.</p>
+        <div id="keyList"></div>
+        <small>The roles start on Anthropic models. With another key, change the models on the Team page. Daily and monthly budgets are under Settings, scheduler.</small>
+      </div>
+    </fieldset>
+
+    <p class="bad" id="error" role="alert" style="margin-top:18px"></p>
+    <div class="row">
+      <button class="go" type="submit" id="go">Start</button>
+      <button type="button" id="back" hidden>Back to the meeting room</button>
+      <button type="button" id="logs" hidden>Open logs</button>
+    </div>
+    <small style="margin-top:22px">Software, not investment advice.</small>
+  </form>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const NAMES = { ANTHROPIC_API_KEY:"Anthropic", OPENAI_API_KEY:"OpenAI", GEMINI_API_KEY:"Gemini", DEEPSEEK_API_KEY:"DeepSeek" };
+const picked = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
+let filled = false, last = null;
+
+for (const [key, name] of Object.entries(NAMES)) {
+  const row = document.createElement("label");
+  row.className = "key";
+  row.append(name);
+  const input = document.createElement("input");
+  Object.assign(input, { type:"password", autocomplete:"off", spellcheck:false });
+  input.dataset.key = key;
+  row.append(input);
+  $("keyList").append(row);
+}
+
+function show() {
+  if (!last) return;
+  const starting = last.phase !== "setup";
+  $("wait").hidden = !starting;
+  $("form").hidden = starting;
+  $("step").textContent = last.step ? `Starting the ${last.step}` : "Getting ready";
+  $("opend").hidden = picked("broker") !== "moomoo";
+  $("keys").hidden = picked("models") !== "real";
+  const { running, installed } = last.opend;
+  $("opendText").textContent = running ? "OpenD is running. Make sure you are logged in to it."
+    : installed ? "OpenD is installed but not running. Start it and log in."
+    : "OpenD was not found. Install it, start it and log in, then come back here.";
+  $("opendStart").hidden = running || !installed;
+  $("opendGet").hidden = running || installed;
+  $("go").disabled = picked("broker") === "moomoo" && !running;
+  $("go").style.opacity = $("go").disabled ? .5 : 1;
+  $("back").hidden = !last.running;
+  $("logs").hidden = !last.configured;
+  const saved = last.keys[picked("broker")] ?? [];
+  for (const input of document.querySelectorAll("[data-key]"))
+    input.placeholder = saved.includes(input.dataset.key) ? "Saved; leave empty to keep it" : "";
+}
+
+async function poll() {
+  try {
+    last = await window.pywebview.api.state();
+    if (!filled) {
+      filled = true;
+      for (const name of ["broker", "models"])
+        document.querySelector(`input[name=${name}][value=${last.choice[name]}]`).checked = true;
+    }
+    if (last.error) $("error").textContent = last.error;
+    show();
+  } catch { /* the page is being replaced */ }
+  setTimeout(poll, 700);
+}
+
+$("form").addEventListener("change", show);
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("error").textContent = "";
+  const keys = {};
+  for (const input of document.querySelectorAll("[data-key]")) keys[input.dataset.key] = input.value;
+  const problem = await window.pywebview.api.start(picked("broker"), picked("models"), keys);
+  if (problem) { $("error").textContent = problem; return; }
+  for (const input of document.querySelectorAll("[data-key]")) input.value = "";
+});
+$("opendStart").onclick = () => window.pywebview.api.start_opend();
+$("opendGet").onclick = () => window.pywebview.api.download_opend();
+$("back").onclick = () => window.pywebview.api.back_to_room();
+$("logs").onclick = () => window.pywebview.api.open_logs();
+if (window.pywebview?.api?.state) poll(); else window.addEventListener("pywebviewready", poll);
+</script>
+</body>
+</html>
