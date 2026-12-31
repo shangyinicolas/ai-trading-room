@@ -55,7 +55,14 @@ def _stop_when_asked(stop_file: Path, app_pid: int) -> None:
     app = AppWatch(app_pid)
     while not (stop_file.exists() or app.gone()):
         time.sleep(0.5)
-    signal.raise_signal(signal.SIGINT)
+    if sys.platform == "win32":
+        signal.raise_signal(signal.SIGINT)
+    else:
+        # Raised in this thread it would not wake the main one, which waits in
+        # the event loop.
+        main_thread = threading.main_thread().ident
+        assert main_thread is not None
+        signal.pthread_kill(main_thread, signal.SIGINT)
     time.sleep(_GRACE_S)
     os._exit(1)
 
