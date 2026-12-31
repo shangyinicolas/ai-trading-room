@@ -200,8 +200,8 @@ A meeting's decision is sent without asking you again. To stop new buys at once,
 create the `STOP` file (`stop_file` in `broker.yaml`). It does not cancel open
 orders or sell what you hold: do that in the moomoo app.
 
-When you report a result, say what you expected, what moomoo did and what the
-broker log says. Leave out account numbers, balances and keys.
+If something goes wrong, open an issue with what you expected, what moomoo did and
+what the broker log says. Leave out account numbers, balances and keys.
 
 ### Operator commands
 

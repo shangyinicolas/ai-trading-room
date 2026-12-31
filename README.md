@@ -41,6 +41,9 @@ strategy.</sub>
   DeepSeek, with daily and monthly budgets.
 - **Free to try.** The default setup uses scripted roles and a fake broker: no API
   key, no account, no cost.
+- **Grows with you.** Start with the free demo, move to moomoo paper trading, and
+  connect a real moomoo account when you decide to. The same risk checks apply at
+  every step.
 
 ## See it
 
@@ -120,19 +123,8 @@ Or use Docker, after the same settings step:
    DeepSeek) and set `llm: real` in `config/local/backend.yaml`. This costs money:
    check the prices in `pricing.yaml` and the budgets in `scheduler.yaml` first.
 2. **Paper trading.** See [On moomoo paper trading](docs/guide.md#on-moomoo-paper-trading).
-3. **Real money (experimental, testers wanted).** See
+3. **Real account (experimental).** When paper trading does what you expect, see
    [On a real moomoo account](docs/guide.md#on-a-real-moomoo-account).
-
-## Help test it with real money
-
-The order path has run on a moomoo paper account. The maintainer has **not yet
-run it on a real one**, so real fills, fees and deposits are the least tested part. If
-you already trade with moomoo and accept that risk, start with an amount you can
-afford to lose and follow the
-[real account guide](docs/guide.md#on-a-real-moomoo-account). Then tell us what
-worked and what did not in an
-[issue](https://github.com/shangyinicolas/ai-trading-room/issues), without account
-numbers or balances.
 
 ## Data and terms
 
