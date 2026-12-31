@@ -10,6 +10,7 @@ from core.secrets import Secrets
 from core.settings import load_example_settings
 from meeting.config import RolesConfig
 from meeting.costs import PricingConfig
+from meeting.demo_llm import DemoLlm
 from meeting.fake_llm import FakeLlm
 from meeting.routing_llm import RoutingLlm
 
@@ -22,6 +23,14 @@ def test_real_and_anthropic_route_by_provider_without_any_key() -> None:
     assert isinstance(choose_llm("real", PRICING, Secrets()), RoutingLlm)
     assert isinstance(choose_llm("anthropic", PRICING, Secrets()), RoutingLlm)
     assert isinstance(choose_llm("fake", PRICING, Secrets()), FakeLlm)
+
+
+def test_only_the_embedded_fake_broker_gets_the_buying_demo() -> None:
+    demo = choose_llm("fake", PRICING, Secrets(), embedded_fake_broker=True)
+    assert isinstance(demo, DemoLlm)
+    assert not isinstance(choose_llm("fake", PRICING, Secrets()), DemoLlm)
+    real = choose_llm("real", PRICING, Secrets(), embedded_fake_broker=True)
+    assert isinstance(real, RoutingLlm)
 
 
 def test_missing_keys_names_roles_and_env_vars() -> None:

@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { CallOutcome, HorizonStats, TrackRecord } from "../api/types.gen";
-import { type Key, useI18n } from "../i18n";
+import { i18n, type Key, useI18n } from "../i18n";
 import { Person } from "../people/Person";
 import { tally, type Verdict, verdictOf } from "./verdict";
 
@@ -401,7 +401,7 @@ export function TrackRecordSection({
           </ul>
           <p className="mt-3 text-xs text-muted">
             {t("computedAt", {
-              time: new Date(record.computed_at).toLocaleString(),
+              time: new Date(record.computed_at).toLocaleString(i18n.locale),
             })}
             {" · "}
             {t("trackRecordHelp")}

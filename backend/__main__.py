@@ -51,6 +51,7 @@ from meeting.broker_gateway import trading_client as trading_client_for
 from meeting.conclusion_push import ConclusionPusher
 from meeting.config import MeetingConfig, RolesConfig, validate_meeting_safety
 from meeting.costs import PricingConfig
+from meeting.demo_llm import DemoLlm
 from meeting.events import EventLog
 from meeting.fake_llm import holding_fake_llm
 from meeting.graph import quote_ready_check, release_queued_orders
@@ -133,15 +134,26 @@ def _optional_notify(config_dir: Path) -> NotifySettings:
         return NotifySettings()
 
 
+DEMO_DELAY_S = 1.2
+"""Pause before each demo answer, so the meeting can be followed."""
+
+
 def choose_llm(
     choice: Literal["fake", "anthropic", "real"],
     pricing: PricingConfig,
     secrets: Secrets,
     breakers: ProviderBreakers | None = None,
+    *,
+    embedded_fake_broker: bool = False,
 ) -> LlmClient:
     """The fake LLM, or every provider routed by pricing.yaml; "anthropic" is
-    the older name for "real". No key is needed until a role speaks."""
+    the older name for "real". No key is needed until a role speaks.
+
+    Only the embedded fake broker gets the demo script, whose trader buys; with
+    any other broker the fake LLM always holds."""
     if choice == "fake":
+        if embedded_fake_broker:
+            return DemoLlm(delay_s=DEMO_DELAY_S)
         return holding_fake_llm()
     return RoutingLlm(pricing, secrets, breakers=breakers)
 
@@ -310,7 +322,13 @@ async def build_services(
         ):
             logger.info("%s", note)
     breakers = _provider_breakers(config.meetings, clock, secrets, stack)
-    llm: LlmClient = choose_llm(config.backend.llm, config.pricing, secrets, breakers)
+    llm: LlmClient = choose_llm(
+        config.backend.llm,
+        config.pricing,
+        secrets,
+        breakers,
+        embedded_fake_broker=embedded_fake_broker,
+    )
     readonly = McpBrokerGateway(readonly_client)
     trading = McpBrokerGateway(trading_client)
     market_client = data_clients.get("market-data")

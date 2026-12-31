@@ -1,6 +1,6 @@
 import { ColorType, createChart } from "lightweight-charts";
 import { useEffect, useRef } from "react";
-import { useI18n } from "../i18n";
+import { i18n, useI18n } from "../i18n";
 import { type Theme, useDocumentTheme } from "../theme";
 
 /** The chart event's content, recorded by the meeting (meeting/chart.py). */
@@ -97,6 +97,7 @@ export function KlineChart({
     const colours = CHART_COLOURS[theme];
     const chart = createChart(element, {
       height: 260,
+      localization: { locale: i18n.locale },
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
         textColor: colours.text,

@@ -4,7 +4,7 @@ import type {
   StrategyRecord,
   WindowStats,
 } from "../api/types.gen";
-import { type Key, useI18n } from "../i18n";
+import { i18n, type Key, useI18n } from "../i18n";
 
 const STATUS: Record<
   StrategyRecord["status"],
@@ -187,7 +187,7 @@ export function StrategyLibrarySection({
           </ul>
           <p className="mt-3 text-xs text-muted">
             {t("computedAt", {
-              time: new Date(snapshot.computed_at).toLocaleString(),
+              time: new Date(snapshot.computed_at).toLocaleString(i18n.locale),
             })}
           </p>
           {snapshot.skipped_symbols.length > 0 && (
