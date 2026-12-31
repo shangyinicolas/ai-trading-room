@@ -41,15 +41,36 @@ Name: desktopicon; Description: "{cm:CreateDesktopIcon}"
 Filename: "{app}\{#Name}.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+function CanWrite(Path: String): Boolean;
+var
+  Stream: TFileStream;
+begin
+  Result := False;
+  try
+    Stream := TFileStream.Create(Path, fmOpenReadWrite or fmShareExclusive);
+    Stream.Free;
+    Result := True;
+  except
+  end;
+end;
+
 function IsRunning(): Boolean;
 var
-  Lock: String;
+  Service: String;
+  Round: Integer;
 begin
-  Lock := ExpandConstant('{app}\trading-room-service.exe');
-  { Windows refuses to rename a program that is running. }
-  Result := FileExists(Lock) and not RenameFile(Lock, Lock + '.test');
-  if FileExists(Lock + '.test') then
-    RenameFile(Lock + '.test', Lock);
+  Service := ExpandConstant('{app}\trading-room-service.exe');
+  Result := FileExists(Service);
+  { Windows refuses to open a running program for writing. A virus scanner also
+    holds a new file for a while, so ask again before believing it. }
+  for Round := 1 to 20 do
+    if Result then
+    begin
+      if CanWrite(Service) then
+        Result := False
+      else
+        Sleep(500);
+    end;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -63,5 +84,5 @@ function InitializeUninstall(): Boolean;
 begin
   Result := not IsRunning();
   if not Result then
-    MsgBox('AI Trading Room is running. Quit it from its icon next to the clock, then try again.', mbError, MB_OK);
+    SuppressibleMsgBox('AI Trading Room is running. Quit it from its icon next to the clock, then try again.', mbError, MB_OK, IDOK);
 end;

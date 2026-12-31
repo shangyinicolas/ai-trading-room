@@ -81,13 +81,21 @@ jobs:
           if (-not $test.WaitForExit(600000)) { $test.Kill($true) }
           if (Test-Path report.json) { Get-Content report.json }
           if ($test.ExitCode -ne 0) { exit 1 }
+          # Installing over a running copy must be refused, and removing it must work.
+          $busy = [IO.File]::Open('C:\app\trading-room-service.exe', 'Open', 'Read', 'Read')
+          $again = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/DIR=C:\app' -Wait -PassThru
+          $busy.Close()
+          if ($again.ExitCode -eq 0) { throw 'installed over a program in use' }
+          Start-Process 'C:\app\unins000.exe' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 5
+          if (Test-Path 'C:\app\AI Trading Room.exe') { throw 'the uninstaller left the app' }
 
       - name: oldest macOS every bundled library accepts
         if: runner.os == 'macOS'
         run: |
           find "dist/AI Trading Room.app" -type f \( -name '*.so' -o -name '*.dylib' -o -perm +111 \) -print0 |
-            xargs -0 -n 1 vtool -show-build 2>/dev/null |
-            awk '/minos/ { print $2 }' | sort -V | uniq -c | tail -5
+            { xargs -0 -n 20 otool -l 2>/dev/null || true; } |
+            awk '/minos/ || ($1 == "version" && $2 ~ /^1[0-9]\./) { print $2 }' | sort -V | uniq -c | tail -5
       - name: macOS disk image
         if: runner.os == 'macOS'
         run: |
