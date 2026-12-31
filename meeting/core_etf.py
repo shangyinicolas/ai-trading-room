@@ -6,7 +6,6 @@ picks the middle weight with a reason. Code sizes the order and queues it for
 the open. After a sharp fall an extra review may only cut or keep the weight.
 """
 
-import asyncio
 import logging
 from dataclasses import dataclass
 from datetime import date
@@ -24,14 +23,12 @@ from meeting.config import StageConfig, StageKind
 from meeting.context import MeetingContext
 from meeting.events import SYSTEM, EventType
 from meeting.execution import PreparedOrder
-from meeting.llm import Usage
 from meeting.stages import (
     STAGE_RUNNERS,
     MeetingState,
-    _recover,  # pyright: ignore[reportPrivateUsage]
     _request,  # pyright: ignore[reportPrivateUsage]
+    ask_structured,
     order_event,
-    record_usage,
     speak,
     submit_order,
 )
@@ -184,18 +181,10 @@ async def _choose(
 ) -> CoreDecision | None:
     request = await _request(ctx, role_id, ctx.universe.core.symbol, messages)
 
-    async def attempt(model: str | None) -> tuple[CoreDecision, Usage]:
-        call = request if model is None else request.model_copy(update={"model": model})
-        async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-            return await ctx.llm.structured(call, CoreDecision)
-
-    recovered, _ = await _recover(ctx, role_id, request.model, attempt)
+    recovered, _ = await ask_structured(ctx, role_id, request, CoreDecision)
     if recovered.value is None:
         logger.warning("core ETF review: no answer: %s", recovered.error)
-        return None
-    decision, usage = recovered.value
-    await record_usage(ctx, role_id, usage)
-    return decision
+    return recovered.value
 
 
 async def _discuss(

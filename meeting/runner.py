@@ -37,7 +37,13 @@ from meeting.llm import BookFailedUsage, LlmClient, LlmRequest
 from meeting.news_check import NEWS_CHECK, NEWS_CHECK_INSTRUCTION, NewsCheckVerdict
 from meeting.prompts import role_system_prompt, warm_prompts
 from meeting.quiet import QUIET_CHECK, QUIET_INSTRUCTION, QuietVerdict
-from meeting.stages import MANAGER, load_briefing, record_usage
+from meeting.stages import (
+    MANAGER,
+    ask_structured,
+    ask_text,
+    load_briefing,
+    record_usage,
+)
 from meeting.status_card import meeting_card
 from meeting.store import MeetingRecord, MeetingStatus, MeetingStore
 from meeting.time_context import time_context
@@ -431,10 +437,11 @@ class MeetingRunner:
                 f"User question: {question}",
             ],
         )
-        async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-            text, usage = await ctx.llm.speak(request)
-        await record_usage(ctx, MANAGER, usage)
-        return text
+        recovered = await ask_text(ctx, MANAGER, request)
+        if recovered.value is None:
+            assert recovered.error is not None
+            raise recovered.error
+        return recovered.value
 
     async def quiet_check(self, material: list[str]) -> QuietVerdict:
         """Ask the manager whether a quiet morning still needs the full
@@ -452,10 +459,13 @@ class MeetingRunner:
                 QUIET_INSTRUCTION,
             ],
         )
-        async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-            verdict, usage = await ctx.llm.structured(request, QuietVerdict)
-        await record_usage(ctx, MANAGER, usage)
-        return verdict
+        recovered, _ = await ask_structured(
+            ctx, MANAGER, request, QuietVerdict, retry=False
+        )
+        if recovered.value is None:
+            assert recovered.error is not None
+            raise recovered.error
+        return recovered.value
 
     async def news_check(self, material: list[str]) -> NewsCheckVerdict:
         """Ask the manager whether a high-scoring news item needs a meeting now.
@@ -473,10 +483,13 @@ class MeetingRunner:
                 NEWS_CHECK_INSTRUCTION,
             ],
         )
-        async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-            verdict, usage = await ctx.llm.structured(request, NewsCheckVerdict)
-        await record_usage(ctx, MANAGER, usage)
-        return verdict
+        recovered, _ = await ask_structured(
+            ctx, MANAGER, request, NewsCheckVerdict, retry=False
+        )
+        if recovered.value is None:
+            assert recovered.error is not None
+            raise recovered.error
+        return recovered.value
 
     def paused_providers(self, kind: str) -> list[str]:
         """Paused providers that serve a core role sitting in a stage of

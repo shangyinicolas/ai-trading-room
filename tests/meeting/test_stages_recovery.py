@@ -5,8 +5,12 @@ from pathlib import Path
 
 import anthropic
 import httpx2
+from pydantic import BaseModel
 
+from meeting import stages
+from meeting.breaker import ProviderPaused
 from meeting.config import RecoveryConfig, RecoveryRule, RecoveryRules
+from meeting.decisions import Rating, TradeDecision
 from meeting.events import EventType
 from meeting.llm import LlmRequest, Usage
 from meeting.recovery import Reason
@@ -223,3 +227,97 @@ async def test_the_stored_conclusion_lists_which_backup_answered(
         stored = await h.store.conclusion("m-1")
     assert stored is not None
     assert {"role": "news_analyst", "model": "gpt-6-luna"} in stored["switches"]
+
+
+class DownStructured:
+    """A fake LLM whose structured answers fail for chosen models."""
+
+    def __init__(self, inner: object, down: set[str], error: Exception) -> None:
+        self._inner = inner
+        self.down = down
+        self.error = error
+        self.asked: list[tuple[str, str]] = []
+
+    async def structured(
+        self, request: LlmRequest, schema: type[BaseModel]
+    ) -> tuple[BaseModel, Usage]:
+        self.asked.append((request.role_id, request.model))
+        if request.model in self.down:
+            raise self.error
+        return await self._inner.structured(request, schema)  # type: ignore[attr-defined, no-any-return]
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self._inner, name)
+
+
+async def test_the_trader_decides_on_a_backup_when_its_provider_is_paused(
+    tmp_path: Path,
+) -> None:
+    paused = ProviderPaused("deepseek is paused after repeated failures")
+    async with meeting_harness(tmp_path) as h:
+        inner = fake_llm()
+        ctx = _backup_ctx(h, inner, fallback_models=["gpt-6-luna"])
+        down = {ctx.roles.get(r).model for r in ("trader", "portfolio_manager")}  # type: ignore[attr-defined]
+        llm = DownStructured(inner, down, paused)
+        ctx.llm = llm  # type: ignore[attr-defined]
+        events = await h.run(ctx, ["NVDA"])  # type: ignore[arg-type]
+        stored = await h.store.conclusion("m-1")
+    assert not [e for e in of_type(events, EventType.ERROR) if "role" in e.content]
+    decisions = of_type(events, EventType.DECISION)
+    assert decisions
+    assert all("no usable decision" not in e.content["rationale"] for e in decisions)
+    assert ("trader", "gpt-6-luna") in llm.asked
+    assert stored is not None
+    assert {"role": "trader", "model": "gpt-6-luna"} in stored["switches"]
+
+
+async def test_a_wrong_weight_is_sent_back_with_the_reason(tmp_path: Path) -> None:
+    def answer(weight: str) -> TradeDecision:
+        return TradeDecision(
+            symbol="NVDA",
+            rating=Rating.OVERWEIGHT,
+            target_weight_pct=weight,
+            rationale="r",
+            confidence="0.6",
+        )
+
+    async with meeting_harness(tmp_path) as h:
+        llm = fake_llm(trader=[answer("6.3"), answer("0.063")])
+        ctx = h.context("m-1", "premarket", llm)
+        # A used-up retry pool must not cost the decision its correction.
+        ctx.recovery = RecoveryConfig(retry_budget_s=0)
+        events = await h.run(ctx, ["NVDA"])
+    first = next(e for e in of_type(events, EventType.DECISION) if e.sender == "trader")
+    assert first.content["target_weight_pct"] == "0.063"
+    asked = [c for c in llm.calls if c.role_id == "trader"]
+    assert "6.3" in asked[-1].messages[-1]
+    assert "0.063" in asked[-1].messages[-1]
+
+
+async def test_failing_to_fetch_data_does_not_lose_the_decision(
+    tmp_path: Path,
+) -> None:
+    paused = ProviderPaused("deepseek is paused after repeated failures")
+    async with meeting_harness(tmp_path) as h:
+        llm = fake_llm()
+        ctx = h.context("m-1", "premarket", llm)
+        request = LlmRequest(
+            role_id="trader", model="claude-haiku-5-5", system="", messages=["x"]
+        )
+        ctx.llm = DownGather(llm, paused)  # type: ignore[assignment]
+        outcomes = await stages._optional_data(  # pyright: ignore[reportPrivateUsage]
+            ctx, "trader", request, "decision", "NVDA", "k"
+        )
+    assert outcomes == []
+
+
+class DownGather:
+    def __init__(self, inner: object, error: Exception) -> None:
+        self._inner = inner
+        self.error = error
+
+    async def gather(self, *_: object, **__: object) -> object:
+        raise self.error
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self._inner, name)

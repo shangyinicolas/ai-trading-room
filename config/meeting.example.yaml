@@ -50,8 +50,9 @@ recovery:
   # Backup models, in order, for when a role's own provider keeps failing. Each
   # must be priced in pricing.yaml; one whose provider has no key in .env, or is
   # the provider that just failed, is skipped. Empty means no backup.
-  # Example: fallback_models: [gpt-6-luna, deepseek-flash]
-  fallback_models: []
+  # One model per provider, so whichever other key you have can take over.
+  fallback_models:
+    [claude-sonnet-5-5, gpt-6.1-terra, gemini-3.8-flash, deepseek-v4-pro]
   rules:
     timeout: {retries: 1, wait_s: 0}
     rate_limit: {retries: 1, wait_s: 10}

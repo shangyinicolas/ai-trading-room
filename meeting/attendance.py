@@ -5,7 +5,6 @@ Only the manager calls anyone in. A failed checkpoint falls back to the last
 review's suggestion (or core and pins only) and the meeting goes on.
 """
 
-import asyncio
 import logging
 from typing import Any
 
@@ -23,9 +22,9 @@ from meeting.llm import LlmRequest
 from meeting.prompts import prompt_file, role_system_prompt
 from meeting.stages import (
     MeetingState,
+    ask_structured,
     briefing,
     current_symbol,
-    record_usage,
 )
 from meeting.time_context import time_context
 
@@ -141,11 +140,17 @@ async def call_in(
         symbol=symbol,
     )
     fallback = False
-    try:
-        async with asyncio.timeout(checkpoint_timeout(ctx.kind_config, ctx.attendance)):
-            answer, usage = await ctx.llm.structured(request, Invitation)
-        await record_usage(ctx, chair, usage)
-    except Exception as error:
+    recovered, _ = await ask_structured(
+        ctx,
+        chair,
+        request,
+        Invitation,
+        timeout_s=checkpoint_timeout(ctx.kind_config, ctx.attendance),
+        retry=False,
+    )
+    answer = recovered.value
+    if answer is None:
+        error = recovered.error
         logger.warning("checkpoint before %s failed: %s", stage.kind, error)
         fallback = True
         answer = Invitation(

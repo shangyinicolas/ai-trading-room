@@ -23,18 +23,15 @@ from meeting.context import MeetingContext
 from meeting.entry_plan import entry_plan
 from meeting.events import SYSTEM, EventType
 from meeting.grounding import tool_results_text
-from meeting.llm import Usage
 from meeting.prompts import list_review_prompt
 from meeting.stages import (
     STAGE_RUNNERS,
     MeetingState,
-    _gather,  # pyright: ignore[reportPrivateUsage]
-    _recover,  # pyright: ignore[reportPrivateUsage]
+    _optional_data,  # pyright: ignore[reportPrivateUsage]
     _request,  # pyright: ignore[reportPrivateUsage]
     _role_tools,  # pyright: ignore[reportPrivateUsage]
+    ask_structured,
     final_decision,
-    record_tool_outcomes,
-    record_usage,
 )
 from meeting.status_card import meeting_card
 from meeting.store import MeetingStatus
@@ -312,11 +309,8 @@ async def _review(
     request = await _request(ctx, role_id, None, messages)
     role_tools = _role_tools(ctx, role_id, "list-review")
     if await role_tools.specs():
-        _, usage, outcomes = await _gather(ctx, request, role_tools)
-        if usage is not None:
-            await record_usage(ctx, role_id, usage)
-        await record_tool_outcomes(
-            ctx, role_id, None, ctx.key("list-review-data"), outcomes
+        outcomes = await _optional_data(
+            ctx, role_id, request, "list-review", None, ctx.key("list-review-data")
         )
         if outcomes:
             request = request.model_copy(
@@ -328,19 +322,9 @@ async def _review(
                 }
             )
 
-    async def attempt(model: str | None) -> tuple[ListReview, Usage]:
-        call = request if model is None else request.model_copy(update={"model": model})
-        async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-            return await ctx.llm.structured(call, ListReview)
-
-    # Retries by reason, then the backup models (recovery.fallback_models), like
-    # every other role call; before 2026-12-23 this stage only tried its own
-    # model twice, so a slow provider lost the review.
-    recovered, _ = await _recover(ctx, role_id, request.model, attempt)
+    recovered, _ = await ask_structured(ctx, role_id, request, ListReview)
     if recovered.value is not None:
-        review, usage = recovered.value
-        await record_usage(ctx, role_id, usage)
-        return review
+        return recovered.value
     error = recovered.error
     errors = [f"{type(error).__name__}: {error}"] if error is not None else []
     await ctx.events.append(
@@ -527,15 +511,11 @@ async def _choose_more(
     ctx: MeetingContext, role_id: str, messages: list[str]
 ) -> MorePicks | None:
     request = await _request(ctx, role_id, None, messages)
-    errors: list[str] = []
-    for _ in range(2):
-        try:
-            async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-                review, usage = await ctx.llm.structured(request, MorePicks)
-            await record_usage(ctx, role_id, usage)
-            return review
-        except Exception as error:
-            errors.append(f"{type(error).__name__}: {error}")
+    recovered, _ = await ask_structured(ctx, role_id, request, MorePicks)
+    if recovered.value is not None:
+        return recovered.value
+    error = recovered.error
+    errors = [f"{type(error).__name__}: {error}"] if error is not None else []
     await ctx.events.append(
         ctx.meeting_id,
         SYSTEM,

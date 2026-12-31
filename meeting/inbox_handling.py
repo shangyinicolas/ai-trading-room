@@ -26,10 +26,10 @@ from meeting.stages import (
     MANAGER,
     MeetingState,
     apply_pending_modifications,
+    ask_structured,
     current_symbol,
     decision_id_for,
     final_decision,
-    record_usage,
     speak,
 )
 
@@ -121,14 +121,12 @@ async def _route(
         ],
         symbol=current,
     )
-    try:
-        async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-            routing, usage = await ctx.llm.structured(request, ManagerRouting)
-    except Exception as error:
-        logger.warning("manager could not route a message: %s", error)
-        return None
-    await record_usage(ctx, MANAGER, usage)
-    return routing
+    recovered, _ = await ask_structured(
+        ctx, MANAGER, request, ManagerRouting, retry=False
+    )
+    if recovered.value is None:
+        logger.warning("manager could not route a message: %s", recovered.error)
+    return recovered.value
 
 
 async def _error(ctx: MeetingContext, message: Event, text: str) -> None:

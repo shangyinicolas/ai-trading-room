@@ -12,6 +12,8 @@ from datetime import date
 from decimal import Decimal
 from typing import Any, NotRequired, TypedDict
 
+from pydantic import BaseModel
+
 from core.domain import Side
 from mcp_servers.data.indicators import returns_pct
 from mcp_servers.data.models import Bars
@@ -288,13 +290,15 @@ async def _recover[T](
     role_id: str,
     model: str,
     attempt: Callable[[str | None], Awaitable[T]],
+    *,
+    budget: RetryBudget | None = None,
 ) -> tuple[Recovered[T], str | None]:
     """Run ``attempt`` with retries; if the role's own provider still fails,
     try the backup models in order, each once (also with retries).
     ``attempt(None)`` uses the role's model, ``attempt(name)`` a backup. Returns
     the result and the backup model that served it, if any; a total failure
     reports the first error."""
-    budget = _retry_budget(ctx)
+    budget = budget or _retry_budget(ctx)
     first = await run_with_recovery(
         lambda: attempt(None), config=ctx.recovery, budget=budget
     )
@@ -320,6 +324,85 @@ async def _recover[T](
         if later.value is not None:
             return Recovered(later.value, None, attempts, None), backup
     return Recovered(None, first.error, attempts, first.reason), None
+
+
+def _on_model(request: LlmRequest, model: str | None) -> LlmRequest:
+    """``request`` on a backup model, or as it is for None."""
+    return request if model is None else request.model_copy(update={"model": model})
+
+
+async def ask_structured[S: BaseModel](
+    ctx: MeetingContext,
+    role_id: str,
+    request: LlmRequest,
+    schema: type[S],
+    *,
+    timeout_s: float | None = None,
+    retry: bool = True,
+) -> tuple[Recovered[S], str | None]:
+    """A structured answer with retries, then the backup models; books its cost.
+
+    Every structured call a meeting makes goes through here, so no role is left
+    without a backup when its provider fails. ``retry=False`` asks each model
+    once, for short calls that must not hold the meeting up. Never raises for a
+    failed call: the error is in the result."""
+    wait_s = ctx.kind_config.llm_timeout_s if timeout_s is None else timeout_s
+
+    async def attempt(model: str | None) -> tuple[S, Usage]:
+        async with asyncio.timeout(wait_s):
+            return await ctx.llm.structured(_on_model(request, model), schema)
+
+    recovered, backup = await _recover(
+        ctx,
+        role_id,
+        request.model,
+        attempt,
+        budget=None if retry else RetryBudget(0),
+    )
+    if recovered.value is None:
+        failed = Recovered[S](
+            None, recovered.error, recovered.attempts, recovered.reason
+        )
+        return failed, None
+    answer, usage = recovered.value
+    await record_usage(ctx, role_id, usage)
+    return Recovered(answer, None, recovered.attempts, None), backup
+
+
+async def ask_text(
+    ctx: MeetingContext, role_id: str, request: LlmRequest
+) -> Recovered[str]:
+    """A plain answer outside a stage: one try per model, backups included."""
+
+    async def attempt(model: str | None) -> tuple[str, Usage]:
+        async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
+            return await ctx.llm.speak(_on_model(request, model))
+
+    recovered, _ = await _recover(
+        ctx, role_id, request.model, attempt, budget=RetryBudget(0)
+    )
+    if recovered.value is None:
+        return Recovered(None, recovered.error, recovered.attempts, recovered.reason)
+    text, usage = recovered.value
+    await record_usage(ctx, role_id, usage)
+    return Recovered(text, None, recovered.attempts, None)
+
+
+async def gather_data(
+    ctx: MeetingContext, role_id: str, request: LlmRequest, step: str
+) -> Recovered[tuple[str, Usage | None, list[ToolOutcome]]]:
+    """Fetch data with the role's tools, with retries and backup models."""
+
+    async def attempt(
+        model: str | None,
+    ) -> tuple[str, Usage | None, list[ToolOutcome]]:
+        # Fresh tools each time: a retry must not inherit the failed try's calls.
+        return await _gather(
+            ctx, _on_model(request, model), _role_tools(ctx, role_id, step)
+        )
+
+    recovered, _ = await _recover(ctx, role_id, request.model, attempt)
+    return recovered
 
 
 async def grounded_report(
@@ -356,7 +439,13 @@ async def grounded_report(
     attempts = 1
     alerted = False
     try:
-        _, usage, outcomes = await _gather(ctx, request, role_tools)
+        gathered = await gather_data(ctx, role_id, request, "report")
+        attempts = gathered.attempts
+        if gathered.value is None:
+            assert gathered.error is not None
+            alerted = True
+            raise gathered.error
+        _, usage, outcomes = gathered.value
         if usage is not None:
             await record_usage(ctx, role_id, usage)
         await record_tool_outcomes(ctx, role_id, symbol, event_key, outcomes)
@@ -374,23 +463,13 @@ async def grounded_report(
             }
         )
 
-        async def write_report(model: str | None) -> tuple[AnalystReport, Usage]:
-            call = (
-                follow_up
-                if model is None
-                else follow_up.model_copy(update={"model": model})
-            )
-            async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-                return await ctx.llm.structured(call, AnalystReport)
-
-        recovered, _ = await _recover(ctx, role_id, request.model, write_report)
+        recovered, _ = await ask_structured(ctx, role_id, follow_up, AnalystReport)
         attempts = recovered.attempts
         if recovered.value is None:
             assert recovered.error is not None
             alerted = True
             raise recovered.error
-        report, report_usage = recovered.value
-        await record_usage(ctx, role_id, report_usage)
+        report = recovered.value
     except Exception as error:
         logger.warning("%s gave no report: %s", role_id, error)
         await _mark_absent(
@@ -511,10 +590,44 @@ async def speak(
     return text
 
 
+async def _optional_data(
+    ctx: MeetingContext,
+    role_id: str,
+    request: LlmRequest,
+    step: str,
+    symbol: str | None,
+    event_key: str,
+) -> list[ToolOutcome]:
+    """Data that helps a decision but is not required: none if fetching fails."""
+    gathered = await gather_data(ctx, role_id, request, step)
+    if gathered.value is None:
+        logger.warning("%s fetched no data: %s", role_id, gathered.error)
+        return []
+    _, usage, outcomes = gathered.value
+    if usage is not None:
+        await record_usage(ctx, role_id, usage)
+    await record_tool_outcomes(ctx, role_id, symbol, event_key, outcomes)
+    return outcomes
+
+
+def _decision_problem(decision: TradeDecision, symbol: str) -> str | None:
+    """Why the decision cannot be used; None when it can."""
+    if decision.symbol != symbol:
+        return f"decision is for {decision.symbol}, not {symbol}"
+    try:
+        decision.target_weight()
+    except ValueError as error:
+        return str(error)
+    return None
+
+
 async def decide(
     ctx: MeetingContext, role_id: str, symbol: str, messages: list[str]
 ) -> TradeDecision:
-    """A structured decision, retried once; Hold if it still fails.
+    """A structured decision; Hold if every try and every backup model fails.
+
+    An answer that breaks a rule (a weight of "6.3" for 6.3%, another symbol) is
+    sent back once with what was wrong.
 
     A role with data tools (the portfolio manager's market breadth, decisions
     20) fetches its data first and decides with the results in front of it.
@@ -524,10 +637,9 @@ async def decide(
     if await role_tools.specs():
         event_key = ctx.key(f"decision-data/{role_id}")
         if await ctx.store.event_by_key(ctx.meeting_id, f"{event_key}/call1") is None:
-            _, usage, outcomes = await _gather(ctx, request, role_tools)
-            if usage is not None:
-                await record_usage(ctx, role_id, usage)
-            await record_tool_outcomes(ctx, role_id, symbol, event_key, outcomes)
+            outcomes = await _optional_data(
+                ctx, role_id, request, "decision", symbol, event_key
+            )
         else:
             outcomes = await _recorded_outcomes(ctx, event_key)
         if outcomes:
@@ -541,16 +653,37 @@ async def decide(
             )
     errors: list[str] = []
     for _ in range(2):
-        try:
-            async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-                decision, usage = await ctx.llm.structured(request, TradeDecision)
-            await record_usage(ctx, role_id, usage)
-            if decision.symbol != symbol:
-                raise ValueError(f"decision is for {decision.symbol}, not {symbol}")
-            decision.target_weight()
+        recovered, backup = await ask_structured(ctx, role_id, request, TradeDecision)
+        decision = recovered.value
+        if decision is None:
+            errors.append(f"{type(recovered.error).__name__}: {recovered.error}")
+            if recovered.attempts > 1:
+                break  # retried or tried on the backups already
+            continue
+        problem = _decision_problem(decision, symbol)
+        if problem is None:
+            if backup:
+                await ctx.events.append(
+                    ctx.meeting_id,
+                    role_id,
+                    EventType.STATUS,
+                    {"fallback_model": backup},
+                    symbol=symbol,
+                    key=ctx.key(f"{role_id}/decision-backup"),
+                )
             return decision
-        except Exception as error:
-            errors.append(f"{type(error).__name__}: {error}")
+        errors.append(f"ValueError: {problem}")
+        request = request.model_copy(
+            update={
+                "messages": [
+                    *request.messages,
+                    f"Your last answer could not be used: {problem}. "
+                    "target_weight_pct is a fraction of equity between 0 and 1: "
+                    'write "0.063" for 6.3%. Give your structured decision for '
+                    f"{symbol} again.",
+                ]
+            }
+        )
     await ctx.events.append(
         ctx.meeting_id,
         SYSTEM,
@@ -1286,11 +1419,11 @@ async def _attendance_notes(ctx: MeetingContext) -> list[str]:
 
 
 async def _switches(ctx: MeetingContext) -> list[Switch]:
-    """Roles a backup model answered for, read from the speech events."""
+    """Roles a backup model answered for, read from the events."""
     seen: dict[tuple[str, str], None] = {}
     for event in await ctx.store.events(ctx.meeting_id):
         model = event.content.get("fallback_model")
-        if event.type is EventType.SPEECH and isinstance(model, str):
+        if isinstance(model, str):
             seen[(event.sender, model)] = None
     return [Switch(role=role, model=model) for role, model in seen]
 
@@ -1382,12 +1515,12 @@ async def run_manager_close(
             "judgements therefore lack their view.",
         ],
     )
-    try:
-        async with asyncio.timeout(ctx.kind_config.llm_timeout_s):
-            review, usage = await ctx.llm.structured(request, AttendanceReview)
-        await record_usage(ctx, role_id, usage)
-    except Exception as error:
-        logger.warning("attendance review failed: %s", error)
+    recovered, _ = await ask_structured(
+        ctx, role_id, request, AttendanceReview, retry=False
+    )
+    review = recovered.value
+    if review is None:
+        logger.warning("attendance review failed: %s", recovered.error)
         summary = await speak(
             ctx,
             role_id,
