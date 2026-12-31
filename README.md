@@ -87,8 +87,8 @@ the [latest release](https://github.com/shangyinicolas/ai-trading-room/releases/
 | System | File |
 | --- | --- |
 | Windows 10 or 11 | `...-windows-setup.exe` |
-| Mac with Apple silicon | `...-mac-apple-silicon.dmg` |
-| Mac with Intel | `...-mac-intel.dmg` |
+| Mac with Apple silicon, macOS 15 or newer | `...-mac-apple-silicon.dmg` |
+| Mac with Intel, macOS 15 or newer | `...-mac-intel.dmg` |
 
 The installers are not signed, so the system warns about an unknown developer the
 first time. How to open them, and where the app keeps its files:

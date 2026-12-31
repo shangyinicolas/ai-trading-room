@@ -90,6 +90,8 @@ if sys.platform == "darwin":
         version=VERSION,
         info_plist={
             "NSHighResolutionCapable": True,
+            # What the libraries inside ask for; desktop.yml prints it.
+            "LSMinimumSystemVersion": "15.0",
             # The guard's checks must go on while the window is in the background.
             "NSAppSleepDisabled": True,
             "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},
