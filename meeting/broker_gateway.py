@@ -37,6 +37,8 @@ class AccountInfo:
     equity_usd: Decimal
     effective_equity_usd: Decimal
     positions: tuple[PositionInfo, ...]
+    broker: str | None = None
+    """"fake", "moomoo-simulate" or "moomoo-real", as the gateway says."""
 
     def position(self, symbol: str) -> PositionInfo | None:
         for position in self.positions:
@@ -100,6 +102,7 @@ class McpBrokerGateway:
                 )
                 for p in data["positions"]
             ),
+            broker=data.get("broker"),
         )
 
     async def get_orders(self) -> list[dict[str, Any]]:

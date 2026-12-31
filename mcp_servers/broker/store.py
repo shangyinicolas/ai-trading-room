@@ -383,6 +383,21 @@ class TradingStore:
         )
         await self._db.commit()
 
+    async def broker_account(self) -> str | None:
+        """The account this database was last used with; None before any."""
+        async with self._db.execute(
+            "SELECT account FROM broker_account WHERE id = 1"
+        ) as cur:
+            row = await cur.fetchone()
+        return None if row is None else str(row[0])
+
+    async def save_broker_account(self, account: str) -> None:
+        await self._db.execute(
+            "INSERT OR REPLACE INTO broker_account (id, account) VALUES (1, ?)",
+            (account,),
+        )
+        await self._db.commit()
+
     # --- orders ---------------------------------------------------------------------
 
     async def insert_order(self, record: OrderRecord) -> None:

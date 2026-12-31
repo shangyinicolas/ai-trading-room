@@ -143,8 +143,8 @@ uv run python -m mcp_servers.broker
 ### On moomoo paper trading
 
 Start moomoo OpenD and log in, then in `config/local/broker.yaml` set
-`adapter: moomoo` and the `moomoo` section (see the example file). Only the
-paper environment (`trd_env: SIMULATE`) is accepted.
+`adapter: moomoo` and the `moomoo` section (see the example file), with
+`trd_env: SIMULATE`.
 
 `virtual_capital_usd` picks what the system trades with:
 
@@ -161,6 +161,47 @@ paper environment (`trd_env: SIMULATE`) is accepted.
 It serves a read-only MCP endpoint and a trading MCP endpoint on `127.0.0.1`
 only. On Windows, `launcher/ai-trader.bat` starts OpenD, the gateway, the guard
 and the backend together.
+
+### On a real moomoo account
+
+> **Experimental. You can lose money.** The maintainer has not yet run this on a
+> real account. The risk checks limit an order's size; they do not make a decision
+> right or guarantee a stop's price. Nobody but you is responsible for the trades.
+
+Run the same setup on a paper account first, until you know what it does. Then:
+
+1. **Use a second clone of this project** with its own `config/local`, `.env` and
+   an empty `data/`. Paper trades, queued orders and stops must not carry over.
+   The broker also refuses to start a real account on a trading database another
+   account has used. Run only one clone at a time: they share the same ports.
+2. **Name the account.** In the `moomoo` section set `trd_env: REAL` and `acc_id`
+   to the account you mean. It will not start without `acc_id`, so an order never
+   goes to whichever account comes first.
+3. **Cap the money.** Set `virtual_capital_usd` to a small amount you can afford
+   to lose, such as `"500"`. The system then sizes everything from that number and
+   ignores the rest of the account. This ledger does not count commissions and
+   fees, so moomoo's own figures will be a little lower. With a small amount and
+   whole shares, many stocks cost more than one position may hold, and then no
+   order is sent.
+4. **Check the limits** in `risk.yaml`, above all position size, orders per day,
+   daily loss and drawdown.
+5. **Prefer a cash account that holds USD.** This software does not check what is
+   borrowed or converted: on a margin or multi-currency account moomoo may lend or
+   convert to pay for an order.
+6. **Unlock trading in OpenD** yourself with your trade password. This software
+   never asks for that password. Until you unlock, moomoo refuses every order.
+7. **Start the guard too.** Stops are watched by the guard, not placed at moomoo:
+   if it, OpenD or the computer stops, nothing sells for you.
+
+The page shows a red **Real money** badge while a real account is connected, and
+the broker logs `REAL MONEY` at start. If you do not see both, stop and check.
+
+A meeting's decision is sent without asking you again. To stop new buys at once,
+create the `STOP` file (`stop_file` in `broker.yaml`). It does not cancel open
+orders or sell what you hold: do that in the moomoo app.
+
+When you report a result, say what you expected, what moomoo did and what the
+broker log says. Leave out account numbers, balances and keys.
 
 ### Operator commands
 

@@ -21,9 +21,10 @@ strategy.</sub>
 [Architecture](docs/architecture.md) · [Config reference](docs/config-reference.md)
 
 > **This is software, not investment advice.** It is an engineering project and
-> makes no claim about returns. LLMs make mistakes, and so can this code. Use it
-> at your own risk. Only a fake broker and moomoo paper trading are supported;
-> real-money trading is refused.
+> makes no claim about returns. LLMs make mistakes, and so can this code. It can
+> trade a fake broker, a moomoo paper account or, if you turn it on, a **real
+> moomoo account, where you can lose money**. Real-money support is experimental
+> and off by default. Use it at your own risk.
 
 ## What is different about it
 
@@ -63,7 +64,7 @@ flowchart LR
   trader --> risk[Risk debate]
   risk --> pm[Portfolio manager<br/>decides]
   pm --> gate{{Gateway<br/>hard limits in code}}
-  gate --> broker[(Paper broker)]
+  gate --> broker[(Broker<br/>fake, paper or real)]
   you([You]) -. interrupt, ask, change .-> debate
   you -.-> pm
 ```
@@ -119,6 +120,19 @@ Or use Docker, after the same settings step:
    DeepSeek) and set `llm: real` in `config/local/backend.yaml`. This costs money:
    check the prices in `pricing.yaml` and the budgets in `scheduler.yaml` first.
 2. **Paper trading.** See [On moomoo paper trading](docs/guide.md#on-moomoo-paper-trading).
+3. **Real money (experimental, testers wanted).** See
+   [On a real moomoo account](docs/guide.md#on-a-real-moomoo-account).
+
+## Help test it with real money
+
+The order path has run on a moomoo paper account. The maintainer has **not yet
+run it on a real one**, so real fills, fees and deposits are the least tested part. If
+you already trade with moomoo and accept that risk, start with an amount you can
+afford to lose and follow the
+[real account guide](docs/guide.md#on-a-real-moomoo-account). Then tell us what
+worked and what did not in an
+[issue](https://github.com/shangyinicolas/ai-trading-room/issues), without account
+numbers or balances.
 
 ## Data and terms
 

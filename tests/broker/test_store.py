@@ -79,7 +79,7 @@ async def test_open_applies_migrations_once(db_path: Path) -> None:
     await first.close()
     second = await TradingStore.open(db_path)
     await second.close()
-    assert await _scalar(db_path, "SELECT COUNT(*) FROM schema_migrations") == 5
+    assert await _scalar(db_path, "SELECT COUNT(*) FROM schema_migrations") == 6
 
 
 async def test_open_enables_wal(store: TradingStore, db_path: Path) -> None:

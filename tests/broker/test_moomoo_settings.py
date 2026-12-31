@@ -5,13 +5,36 @@ import pytest
 from pydantic import ValidationError
 
 from core.clock import SystemClock
+from core.domain import OrderStatus
 from core.settings import BrokerSettings, load_example_settings
 from mcp_servers.broker.__main__ import build_adapter
 from mcp_servers.broker.moomoo import MoomooAdapter
+from mcp_servers.broker.risk import OrderIntent, Rejection, parse_order_intent
 from mcp_servers.broker.store import TradingStore
+from tests.broker.test_service import order
 from tests.meeting.harness import CONFIG_DIR
 
 EXAMPLE = load_example_settings(BrokerSettings, "broker", CONFIG_DIR)
+
+
+class _Trade:
+    """A real account whose trading is still locked in OpenD."""
+
+    def __init__(self) -> None:
+        self.placed: dict[str, Any] = {}
+
+    def place_order(self, **kwargs: Any) -> tuple[int, Any]:
+        self.placed = kwargs
+        return -1, "unlock needed"
+
+    def close(self) -> None:
+        pass
+
+
+def _buy() -> OrderIntent:
+    intent = parse_order_intent(order(decision_id="d-1", qty="1"))
+    assert not isinstance(intent, Rejection)
+    return intent
 
 
 def _moomoo(**overrides: Any) -> dict[str, Any]:
@@ -38,11 +61,49 @@ def test_moomoo_paper_settings_load() -> None:
     assert settings.moomoo.acc_id is None
 
 
-def test_real_trading_env_is_refused() -> None:
-    with pytest.raises(ValidationError):
-        BrokerSettings.model_validate(
-            _moomoo(moomoo={"host": "127.0.0.1", "port": 11111, "trd_env": "REAL"})
-        )
+REAL = {"host": "127.0.0.1", "port": 11111, "trd_env": "REAL", "acc_id": 7}
+
+
+@pytest.mark.parametrize("acc_id", [None, 0])
+def test_real_money_needs_a_named_account(acc_id: int | None) -> None:
+    with pytest.raises(ValidationError, match="acc_id"):
+        BrokerSettings.model_validate(_moomoo(moomoo={**REAL, "acc_id": acc_id}))
+
+
+def test_real_money_loads_with_an_account() -> None:
+    settings = BrokerSettings.model_validate(_moomoo(moomoo=REAL))
+    assert settings.moomoo is not None
+    assert settings.moomoo.trd_env == "REAL"
+
+
+def test_the_example_config_never_starts_on_real_money() -> None:
+    text = (CONFIG_DIR / "broker.example.yaml").read_text("utf-8")
+    assert "trd_env: SIMULATE" in text
+    assert "trd_env: REAL" not in text
+
+
+async def test_real_orders_go_to_the_named_account(tmp_path: Path) -> None:
+    store = await TradingStore.open(tmp_path / "t.db")
+    trade = _Trade()
+    adapter = MoomooAdapter(
+        quote_ctx_factory=lambda: None,
+        trade_ctx_factory=lambda: trade,
+        store=store,
+        capital_usd=None,
+        clock=SystemClock(),
+        trd_env="REAL",
+        acc_id=7,
+    )
+    try:
+        assert adapter.kind == "moomoo-real"
+        update = await adapter.submit_order("o-1", _buy())
+    finally:
+        await adapter.close()
+        await store.close()
+    assert (trade.placed["trd_env"], trade.placed["acc_id"]) == ("REAL", 7)
+    # moomoo refuses while trading is locked in OpenD; nothing is left open.
+    assert update.status is OrderStatus.REJECTED
+    assert "unlock" in update.raw["message"]
 
 
 def test_moomoo_may_use_the_whole_account() -> None:

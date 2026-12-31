@@ -129,9 +129,18 @@ export function TopBar({
       )}
       {!compact && <span className="flex-1" />}
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-        <span className="hidden rounded-full border border-warn/40 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-widest text-warn uppercase sm:inline">
-          {t("paperBadge")}
-        </span>
+        {summary?.broker === "moomoo-real" ? (
+          // Unlike the paper badge, this one also shows on a phone.
+          <span className="rounded-full border border-down bg-down/15 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-widest text-down uppercase">
+            {t("realMoneyBadge")}
+          </span>
+        ) : (
+          summary?.broker && (
+            <span className="hidden rounded-full border border-warn/40 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-widest text-warn uppercase sm:inline">
+              {t("paperBadge")}
+            </span>
+          )
+        )}
         {summary && (
           <button
             type="button"

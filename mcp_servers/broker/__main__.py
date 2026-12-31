@@ -23,6 +23,7 @@ from core.settings import (
     load_settings,
 )
 from mcp_servers.broker import operator
+from mcp_servers.broker.account_guard import account_key, claim_database
 from mcp_servers.broker.fake import FakeAdapter
 from mcp_servers.broker.moomoo import MoomooAdapter
 from mcp_servers.broker.server import (
@@ -164,6 +165,7 @@ async def main(config_dir: Path) -> None:
     store = await TradingStore.open(_from_root(broker.db_path))
     adapter = build_adapter(broker, store, clock)
     try:
+        await claim_database(store, account_key(broker))
         service = BrokerService(
             adapter=adapter,
             store=store,
@@ -174,7 +176,10 @@ async def main(config_dir: Path) -> None:
             broker=broker,
             stop_file=_from_root(broker.stop_file),
         )
-        logger.info("broker adapter: %s (no real money)", adapter.kind)
+        if service.broker_kind == "moomoo-real":
+            logger.warning("REAL MONEY: orders go to a real moomoo account")
+        else:
+            logger.info("broker adapter: %s (no real money)", service.broker_kind)
         # Reconcile before accepting any new order.
         await service.sync_orders()
         for line in await service.apply_startup_requests():

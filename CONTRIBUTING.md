@@ -34,7 +34,8 @@ Tests never call a real LLM or a real broker. Use the fakes.
    missing or stale input is a rejection.
 3. Code and configuration decide the order of a meeting, not a model.
 4. Risk limits change through configuration, never through the meeting chat.
-5. Real-money trading is refused. Lifting that is not a drive-by change.
+5. Real money is opt-in, through the configuration file only. The defaults, the
+   examples and the tests never use it, and nothing may turn it on by itself.
 
 ## Code style
 

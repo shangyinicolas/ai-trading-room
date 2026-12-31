@@ -222,6 +222,7 @@ beforeEach(() => {
     cash_usd: "1000",
     equity_usd: "1000",
     effective_equity_usd: "1000",
+    broker: "fake",
     llm_cost_usd: "0",
     llm_cost_aud: "0",
   });

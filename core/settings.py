@@ -273,23 +273,32 @@ class FakeBrokerSettings(_Settings):
 
 
 class MoomooBrokerSettings(_Settings):
-    """moomoo OpenD paper trading. Real money is not possible here."""
+    """moomoo OpenD, on a paper account or, when you choose it, a real one."""
 
     host: str = Field(min_length=1)
     """OpenD host; file-only."""
     port: Annotated[int, Field(ge=1, le=65535)]
     """OpenD port; file-only."""
-    trd_env: Literal["SIMULATE"]
-    """Only paper trading; a real-money plan needs your explicit confirmation."""
+    trd_env: Literal["SIMULATE", "REAL"]
+    """SIMULATE trades a paper account. REAL trades real money: it needs a named
+    account, its own db_path, and trading unlocked by hand in OpenD. File-only."""
     security_firm: str | None = None
     """e.g. FUTUAU for moomoo Australia; None lets OpenD choose."""
     acc_id: int | None = None
-    """Paper account id; keep it in config/local only, never in git."""
+    """Account id from OpenD, required for REAL; keep it in config/local only,
+    never in git."""
+
+    @model_validator(mode="after")
+    def _check_real_account(self) -> Self:
+        # Without an id the SDK takes the first real account it finds.
+        if self.trd_env == "REAL" and not self.acc_id:
+            raise ValueError("trd_env REAL needs acc_id, the account to trade")
+        return self
 
 
 class BrokerSettings(_Settings):
     adapter: Literal["fake", "moomoo"]
-    """fake keeps a memory account; moomoo talks to OpenD (paper only). File-only."""
+    """fake keeps a memory account; moomoo talks to OpenD. File-only."""
     readonly_port: Annotated[int, Field(ge=1024, le=65535)]
     """Port of the read-only broker gateway."""
     trading_port: Annotated[int, Field(ge=1024, le=65535)]

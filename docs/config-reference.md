@@ -1433,7 +1433,7 @@ Changes to this file apply: after a restart (docker compose restart broker)
 
 ### broker.adapter [file only]
 
-fake keeps a memory account; moomoo talks to OpenD (paper only). File-only.
+fake keeps a memory account; moomoo talks to OpenD. File-only.
 
 - Default: required, no default in the code; see the example file in config
 - Allowed: see the type
@@ -1577,7 +1577,7 @@ OpenD port; file-only.
 
 ### broker.moomoo.trd_env [file only]
 
-Only paper trading; a real-money plan needs your explicit confirmation.
+SIMULATE trades a paper account. REAL trades real money: it needs a named account, its own db_path, and trading unlocked by hand in OpenD. File-only.
 
 - Default: required, no default in the code; see the example file in config
 - Allowed: see the type
@@ -1595,7 +1595,7 @@ e.g. FUTUAU for moomoo Australia; None lets OpenD choose.
 
 ### broker.moomoo.acc_id [secret, never shown on the page, file only]
 
-Paper account id; keep it in config/local only, never in git.
+Account id from OpenD, required for REAL; keep it in config/local only, never in git.
 
 - Default: empty
 - Allowed: see the type

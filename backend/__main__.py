@@ -39,6 +39,7 @@ from core.settings import (
     UniverseSettings,
     load_settings,
 )
+from mcp_servers.broker.account_guard import claim_database
 from mcp_servers.broker.fake import FakeAdapter
 from mcp_servers.broker.server import build_readonly_server, build_trading_server
 from mcp_servers.broker.service import BrokerService
@@ -248,6 +249,8 @@ async def _embedded_broker(
     clock = SystemClock()
     store = await TradingStore.open(config.data_path("trading.db"))
     stack.push_async_callback(store.close)
+    # Never let demo orders into the database of a real account.
+    await claim_database(store, "fake")
     service = BrokerService(
         adapter=FakeAdapter(config.broker.fake, clock),
         store=store,

@@ -54,6 +54,8 @@ class SummaryOut(BaseModel):
     cash_usd: str | None
     equity_usd: str | None
     effective_equity_usd: str | None
+    broker: str | None
+    """The gateway's broker kind; None while the gateway does not answer."""
     llm_cost_usd: str
     llm_cost_aud: str
 
@@ -161,17 +163,19 @@ def api_router() -> APIRouter:
         usd, aud = await services.store.llm_cost_totals()
         try:
             account = await services.readonly.get_account()
-            cash, equity, effective = (
+            cash, equity, effective, broker = (
                 str(account.cash_usd),
                 str(account.equity_usd),
                 str(account.effective_equity_usd),
+                account.broker,
             )
         except BrokerGatewayError:
-            cash = equity = effective = None
+            cash = equity = effective = broker = None
         return SummaryOut(
             cash_usd=cash,
             equity_usd=equity,
             effective_equity_usd=effective,
+            broker=broker,
             llm_cost_usd=str(usd),
             llm_cost_aud=str(aud),
         )

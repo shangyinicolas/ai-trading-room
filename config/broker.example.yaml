@@ -1,7 +1,7 @@
 # Broker gateway settings. Copy to config/local/broker.yaml to use.
 
 # Which broker adapter to run: "fake" (an in-memory account) or "moomoo"
-# (moomoo OpenD paper trading only; needs the moomoo section below).
+# (moomoo OpenD, paper or real; needs the moomoo section below).
 adapter: fake
 # Port of the read-only MCP endpoint; listens on 127.0.0.1 only.
 readonly_port: 8765
@@ -47,9 +47,10 @@ fake:
 # moomoo:
 #   host: 127.0.0.1
 #   port: 11111
-#   # Paper trading only; REAL is refused.
+#   # SIMULATE is a paper account. REAL trades real money: read "On a real
+#   # moomoo account" in docs/guide.md first. It needs acc_id and its own db_path.
 #   trd_env: SIMULATE
 #   # e.g. FUTUAU for moomoo Australia; leave out to let OpenD choose.
 #   security_firm: FUTUAU
-#   # Paper account id from OpenD; keep the real number in config/local only.
+#   # Account id from OpenD, required for REAL; keep it in config/local only.
 #   acc_id: null

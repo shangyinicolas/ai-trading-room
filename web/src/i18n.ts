@@ -7,6 +7,7 @@ const en = {
   navLabel: "Main navigation",
   menu: "Menu",
   paperBadge: "Paper",
+  realMoneyBadge: "Real money",
   spendToday: "Total spend",
   appTagline: "AI trading meeting room",
   password: "Password",

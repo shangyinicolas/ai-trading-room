@@ -405,6 +405,28 @@ async def test_real_money_cannot_be_chosen_from_the_page(tmp_path: Path) -> None
     assert _local(backend, "broker").read_text("utf-8") == original
 
 
+async def test_a_real_account_survives_a_save_of_another_field(
+    tmp_path: Path,
+) -> None:
+    async with running_backend(tmp_path) as backend:
+        original = _moomoo_file(backend).replace("trd_env: SIMULATE", "trd_env: REAL")
+        _local(backend, "broker").write_text(original, encoding="utf-8")
+        client = await backend.logged_in()
+        values = next(
+            g
+            for g in (await client.get("/api/config")).json()["groups"]
+            if g["name"] == "broker"
+        )["values"]
+        values["order_poll_interval_s"] = 9
+        saved = await _put(client, "broker", values, confirm=True)
+        await client.aclose()
+    assert saved.status_code == 200
+    text = _local(backend, "broker").read_text("utf-8")
+    assert "trd_env: REAL" in text
+    assert f"acc_id: {ACCOUNT}" in text
+    assert "order_poll_interval_s: 9" in text
+
+
 async def test_broker_applies_says_restart_the_broker(tmp_path: Path) -> None:
     async with running_backend(tmp_path) as backend:
         client = await backend.logged_in()

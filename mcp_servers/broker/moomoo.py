@@ -1,10 +1,13 @@
 """moomoo OpenD adapter.
 
-The settings allow only the SIMULATE environment: real-money trading needs its
-own plan and your confirmation. With a virtual capital the account the risk
-checks see is the virtual ledger rebuilt from the system's own fills; the rest
-of the account is ignored, and a ledger position larger than what moomoo holds
-is logged. Without one it is the whole moomoo account.
+Trades the paper environment (SIMULATE) or, when the settings say so, a real
+account (REAL). This code never unlocks trading: the owner does that in OpenD,
+and until then moomoo refuses every real order.
+
+With a virtual capital the account the risk checks see is the virtual ledger
+rebuilt from the system's own fills; the rest of the account is ignored, and a
+ledger position larger than what moomoo holds is logged. Without one it is the
+whole moomoo account.
 
 The moomoo SDK is synchronous. Every call runs on one dedicated worker thread
 under a timeout, so a hung OpenD cannot use up threads the gateway needs.
@@ -542,7 +545,7 @@ class MoomooAdapter:
     async def _update(
         self, order_id: str, broker_id: str, row: Any
     ) -> BrokerOrderUpdate:
-        """Status plus fills: paper trading only reports the cumulative filled
+        """Status plus fills: this reads only the cumulative filled
         quantity and average price, so a new fill is the difference from the
         fills already recorded. The fill id names the cumulative quantity, so
         a repeated poll inserts nothing new."""

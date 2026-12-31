@@ -1,8 +1,8 @@
 # Instructions for coding agents
 
 AI Trading Room is a self-hosted app in which LLM roles debate US stocks and
-ETFs, and code checks and places the orders, on a fake broker or moomoo paper
-trading. The backend is Python 3.12 (FastAPI, LangGraph, SQLite); the page is
+ETFs, and code checks and places the orders, on a fake broker, a moomoo paper
+account or, if the user turned it on, a real one. The backend is Python 3.12 (FastAPI, LangGraph, SQLite); the page is
 React and TypeScript in `web/`.
 
 Read [docs/architecture.md](docs/architecture.md) before changing how a meeting,
@@ -61,7 +61,11 @@ If a task seems to need one of these broken, stop and ask the user.
 2. **Every order passes the gateway's hard risk checks**
    (`mcp_servers/broker/risk.py`). They fail closed: a missing, stale or unclear
    input is a rejection. Never add a way around them.
-3. **Paper trading only.** Never add or enable real-money trading.
+3. **Real money is the user's decision alone.** Never set `trd_env: REAL`, unlock
+   trading or place a real order yourself, not even to test. Keep paper the
+   default, and keep the checks around real accounts
+   (`mcp_servers/broker/account_guard.py`, the required `acc_id`). If
+   `config/local/broker.yaml` says `REAL`, do not start the app without asking.
 4. **The guard only reduces positions.** It never opens or adds to one.
 5. **Never resend an order whose outcome is unknown.** Reconcile it with the
    broker. Keep the decision id, which stops a retry from sending it twice.

@@ -20,7 +20,9 @@ keys or account numbers in a report.
 - News and market data are untrusted text: prompts treat them as data, and a
   claim that cites no tool result is dropped. This lowers the risk of prompt
   injection; it does not remove it.
-- The moomoo adapter accepts only the paper environment (`SIMULATE`).
+- Paper trading (`SIMULATE`) is the default. A real account must be named in
+  `config/local/broker.yaml`; the page cannot switch to it. The software never
+  asks for or stores the moomoo trade password: you unlock trading in OpenD.
 
 ## Keys and private data
 

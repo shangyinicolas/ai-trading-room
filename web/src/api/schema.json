@@ -2903,6 +2903,17 @@
     },
     "SummaryOut": {
       "properties": {
+        "broker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Broker"
+        },
         "cash_usd": {
           "anyOf": [
             {
@@ -2949,6 +2960,7 @@
         "cash_usd",
         "equity_usd",
         "effective_equity_usd",
+        "broker",
         "llm_cost_usd",
         "llm_cost_aud"
       ],

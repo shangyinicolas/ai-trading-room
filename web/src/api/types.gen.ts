@@ -331,6 +331,7 @@ export type RankedOn = string;
 export type Status5 = "trial" | "active" | "demoted";
 export type Strategies = StrategyRecord[];
 export type Symbols4 = string[];
+export type Broker = string | null;
 export type CashUsd = string | null;
 export type EffectiveEquityUsd = string | null;
 export type EquityUsd = string | null;
@@ -930,6 +931,7 @@ export interface SourceInfo {
   url: Url1;
 }
 export interface SummaryOut {
+  broker: Broker;
   cash_usd: CashUsd;
   effective_equity_usd: EffectiveEquityUsd;
   equity_usd: EquityUsd;

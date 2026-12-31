@@ -174,6 +174,11 @@ class BrokerService:
         self._waiting_flows: dict[str, tuple[CashFlow, datetime]] = {}
         """Reported flows the equity does not show yet, with when first seen."""
 
+    @property
+    def broker_kind(self) -> str:
+        """ "fake", "moomoo-simulate" or "moomoo-real"."""
+        return self._adapter.kind
+
     # --- trading ------------------------------------------------------------------
 
     async def place_order(self, raw: Mapping[str, object]) -> PlaceOrderResult:
@@ -288,10 +293,10 @@ class BrokerService:
     async def run_poller(self, interval_s: float) -> None:
         """Reconcile orders and refresh risk state until cancelled.
 
-        The fake and moomoo paper brokers push no fills, so polling is how
-        resting orders resolve. Refreshing also
-        keeps the last observed equity current for tomorrow's loss baseline. A
-        failed round is logged and retried; it must not stop the loop.
+        No adapter pushes fills, so polling is how resting orders resolve.
+        Refreshing also keeps the last observed equity current for tomorrow's
+        loss baseline. A failed round is logged and retried; it must not stop
+        the loop.
         """
         while True:
             try:

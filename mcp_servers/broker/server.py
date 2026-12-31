@@ -48,6 +48,7 @@ class AccountOut(BaseModel):
     equity_usd: Decimal
     effective_equity_usd: Decimal
     positions: list[PositionOut]
+    broker: str
 
 
 class PositionsOut(BaseModel):
@@ -153,6 +154,7 @@ def _add_read_tools(server: MCPServer, service: BrokerService) -> None:
             equity_usd=view.equity_usd,
             effective_equity_usd=view.effective_equity_usd,
             positions=[_position(p) for p in view.positions],
+            broker=service.broker_kind,
         )
 
     @server.tool(structured_output=True)

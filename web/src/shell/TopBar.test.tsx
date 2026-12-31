@@ -64,6 +64,7 @@ beforeEach(() => {
     cash_usd: "0",
     equity_usd: "0",
     effective_equity_usd: "0",
+    broker: "fake",
   });
   mocks.reflections.mockResolvedValue({ pending: 3 });
   mocks.meetings.mockResolvedValue([{ status: "running" }]);
@@ -110,6 +111,39 @@ describe("TopBar", () => {
     expect((await screen.findByTestId("growth-badge")).textContent).toBe("3");
     expect(await screen.findByTestId("live-dot")).toBeTruthy();
     expect(await screen.findByText(/1\.50/)).toBeTruthy();
+  });
+
+  it.each([
+    ["fake", "Paper", "Real money"],
+    ["moomoo-simulate", "Paper", "Real money"],
+    ["moomoo-real", "Real money", "Paper"],
+  ])("labels a %s account as %s", async (broker, shown, hidden) => {
+    mocks.summary.mockResolvedValue({
+      llm_cost_usd: "0",
+      llm_cost_aud: "0",
+      cash_usd: "0",
+      equity_usd: "0",
+      effective_equity_usd: "0",
+      broker,
+    });
+    render(<Harness onNavigate={() => {}} />);
+    expect(await screen.findByText(shown)).toBeTruthy();
+    expect(screen.queryByText(hidden)).toBeNull();
+  });
+
+  it("claims no account type while the gateway does not answer", async () => {
+    mocks.summary.mockResolvedValue({
+      llm_cost_usd: "1.5",
+      llm_cost_aud: "0",
+      cash_usd: null,
+      equity_usd: null,
+      effective_equity_usd: null,
+      broker: null,
+    });
+    render(<Harness onNavigate={() => {}} />);
+    expect(await screen.findByText(/1\.50/)).toBeTruthy();
+    expect(screen.queryByText("Paper")).toBeNull();
+    expect(screen.queryByText("Real money")).toBeNull();
   });
 
   it("flips the theme and remembers it", async () => {

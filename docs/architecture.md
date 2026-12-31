@@ -19,7 +19,7 @@ flowchart LR
   backend --> data[Data MCP servers]
   backend -- "execution role (code)" --> gateway
   guard[Guard: rules only] -- reduce only --> gateway[Broker gateway: hard risk checks]
-  gateway --> broker[Fake broker or moomoo paper]
+  gateway --> broker[Fake broker, moomoo paper or moomoo real]
 ```
 
 ## A meeting
@@ -54,6 +54,8 @@ calls others in when the material needs them, which saves cost.
   outcome is unknown is reconciled with the broker, never blindly resent.
 - The guard may only reduce positions, through the same gateway.
 - Creating the `STOP` file blocks new positions.
+- Real money is off by default. It is turned on only in the file, needs a named
+  account, and never shares a trading database with another account.
 
 ## Data
 
