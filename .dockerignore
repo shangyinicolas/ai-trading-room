@@ -24,6 +24,7 @@ logs
 node_modules
 web/node_modules
 web/dist
+web/dist-demo
 __pycache__
 *.pyc
 .pytest_cache

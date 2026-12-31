@@ -11,13 +11,16 @@ manager hold a meeting on US stocks and ETFs. You watch it live, interrupt it,
 question a role or change the decision, and replay it later. Every order goes
 through one gateway that enforces hard risk rules in code.
 
-![A demo meeting, from the analysts' reports to the order](docs/images/demo.gif)
+**[▶ Watch a meeting in your browser](https://shangyinicolas.github.io/ai-trading-room/)**:
+one minute, nothing to install.
+
+[![A demo meeting, from the analysts' reports to the order](docs/images/demo.gif)](https://shangyinicolas.github.io/ai-trading-room/)
 
 <sub>The free demo, sped up: scripted roles and a fake broker, with real daily prices.
 No model was called. The demo's buy rule is there to show the flow and is not a
 strategy.</sub>
 
-[Quick start](#quick-start) · [Guide](docs/guide.md) ·
+[Online demo](https://shangyinicolas.github.io/ai-trading-room/) · [Quick start](#quick-start) · [Guide](docs/guide.md) ·
 [Architecture](docs/architecture.md) · [Config reference](docs/config-reference.md)
 
 > **This is software, not investment advice.** It is an engineering project and

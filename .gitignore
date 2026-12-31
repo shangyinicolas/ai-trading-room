@@ -15,6 +15,7 @@ __pycache__/
 STOP
 node_modules/
 web/dist/
+web/dist-demo/
 *.log
 .coverage
 htmlcov/

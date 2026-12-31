@@ -4,6 +4,8 @@
     "includes": [
       "**",
       "!dist",
+      "!dist-demo",
+      "!src/demo/recording.json",
       "!node_modules",
       "!src/api/types.gen.ts",
       "!src/api/schema.json"
