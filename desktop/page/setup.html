@@ -89,17 +89,17 @@ button.go { border-color:var(--go); background:var(--go); color:#06281c; font-we
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const NAMES = { ANTHROPIC_API_KEY:"Anthropic", OPENAI_API_KEY:"OpenAI", GEMINI_API_KEY:"Gemini", DEEPSEEK_API_KEY:"DeepSeek" };
+const PROVIDERS = ["Anthropic", "OpenAI", "Gemini", "DeepSeek"];
 const picked = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
 let filled = false, last = null;
 
-for (const [key, name] of Object.entries(NAMES)) {
+for (const name of PROVIDERS) {
   const row = document.createElement("label");
   row.className = "key";
   row.append(name);
   const input = document.createElement("input");
   Object.assign(input, { type:"password", autocomplete:"off", spellcheck:false });
-  input.dataset.key = key;
+  input.dataset.key = `${name.toUpperCase()}_API_KEY`;
   row.append(input);
   $("keyList").append(row);
 }
