@@ -1,0 +1,22 @@
+# The guard process (python -m guard). Copy to config/local/guard.yaml.
+tick_s: 5
+# Sell limit = quote x (1 - sell_offset_pct); must stay inside the broker's
+# limit_price_max_deviation_pct in risk.yaml.
+sell_offset_pct: "0.005"
+# Old design 6.4: stop = entry - 2 ATR(14), take profit = entry + 3 ATR(14).
+stop_atr: "2"
+take_atr: "3"
+# Old design 6.3: inverse ETFs are closed after this many trading days.
+inverse_max_days: 5
+# Push a notice (nothing is sold) while the whole account is this far below its peak.
+account_alert_drawdown_pct: "0.20"
+# Push an alert once the broker gateway has been unreachable this long.
+alert_after_s: 60
+# A rejected or cancelled guard sell is sent again after retry_after_s, at
+# most max_attempts times per reason, symbol and day.
+retry_after_s: 60
+max_attempts: 3
+broker_readonly_url: "http://127.0.0.1:8765/mcp"
+broker_trading_url: "http://127.0.0.1:8766/mcp"
+# guard.db lives here; relative to the project root.
+data_dir: data

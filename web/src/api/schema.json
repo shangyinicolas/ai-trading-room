@@ -1,0 +1,3604 @@
+{
+  "$defs": {
+    "Alert": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/AlertAction"
+        },
+        "alert_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alert Id"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "meeting_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Meeting Id"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "item_id",
+        "score",
+        "action",
+        "note",
+        "at"
+      ],
+      "title": "Alert",
+      "type": "object"
+    },
+    "AlertAction": {
+      "enum": [
+        "notified",
+        "meeting",
+        "heads_up",
+        "recorded"
+      ],
+      "title": "AlertAction",
+      "type": "string"
+    },
+    "AlertListOut": {
+      "properties": {
+        "alerts": {
+          "items": {
+            "$ref": "#/$defs/Alert"
+          },
+          "title": "Alerts",
+          "type": "array"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "items": {
+          "additionalProperties": {
+            "$ref": "#/$defs/StoredItem"
+          },
+          "title": "Items",
+          "type": "object"
+        }
+      },
+      "required": [
+        "enabled",
+        "alerts",
+        "items"
+      ],
+      "title": "AlertListOut",
+      "type": "object"
+    },
+    "Applies": {
+      "enum": [
+        "immediate",
+        "next_meeting",
+        "next_tick",
+        "restart_backend",
+        "restart_broker",
+        "restart_guard"
+      ],
+      "type": "string"
+    },
+    "AskIn": {
+      "properties": {
+        "question": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "AskIn",
+      "type": "object"
+    },
+    "AskOut": {
+      "properties": {
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "title": "AskOut",
+      "type": "object"
+    },
+    "AttendanceOut": {
+      "properties": {
+        "core": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Core",
+          "type": "array"
+        },
+        "deletable": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Deletable",
+          "type": "array"
+        },
+        "kinds": {
+          "items": {
+            "$ref": "#/$defs/KindAttendanceOut"
+          },
+          "title": "Kinds",
+          "type": "array"
+        },
+        "max_analyst_invites": {
+          "title": "Max Analyst Invites",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "core",
+        "max_analyst_invites",
+        "deletable",
+        "kinds"
+      ],
+      "title": "AttendanceOut",
+      "type": "object"
+    },
+    "BenchRoleOut": {
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "group": {
+          "title": "Group",
+          "type": "boolean"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "display_name",
+        "description",
+        "stage",
+        "group"
+      ],
+      "title": "BenchRoleOut",
+      "type": "object"
+    },
+    "BriefingEntry": {
+      "additionalProperties": false,
+      "description": "One queued item: the item, its verdict as copied when it was queued, and\nwhich meeting (if any) has shown it.",
+      "properties": {
+        "affected_symbols": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Affected Symbols",
+          "type": "array"
+        },
+        "consumed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consumed At"
+        },
+        "consumed_by_meeting_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consumed By Meeting Id"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "item": {
+          "$ref": "#/$defs/NewsItem"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "reason_queued": {
+          "enum": [
+            "below_threshold",
+            "not_urgent",
+            "blocked_cooldown",
+            "blocked_cap",
+            "blocked_window",
+            "blocked_budget",
+            "check_declined",
+            "not_escalated"
+          ],
+          "title": "Reason Queued",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "score": {
+          "title": "Score",
+          "type": "integer"
+        },
+        "urgency": {
+          "$ref": "#/$defs/Urgency"
+        }
+      },
+      "required": [
+        "item",
+        "score",
+        "scope",
+        "direction",
+        "urgency",
+        "reason_queued",
+        "created_at"
+      ],
+      "title": "BriefingEntry",
+      "type": "object"
+    },
+    "BriefingOut": {
+      "properties": {
+        "consumed": {
+          "items": {
+            "$ref": "#/$defs/BriefingEntry"
+          },
+          "title": "Consumed",
+          "type": "array"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "waiting": {
+          "items": {
+            "$ref": "#/$defs/BriefingEntry"
+          },
+          "title": "Waiting",
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "waiting",
+        "consumed"
+      ],
+      "title": "BriefingOut",
+      "type": "object"
+    },
+    "CallOutcome": {
+      "properties": {
+        "entry_day": {
+          "format": "date",
+          "title": "Entry Day",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "made_at": {
+          "format": "date-time",
+          "title": "Made At",
+          "type": "string"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "relative": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Relative",
+          "type": "array"
+        },
+        "returns": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Returns",
+          "type": "array"
+        },
+        "signal": {
+          "title": "Signal",
+          "type": "number"
+        },
+        "status": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Status",
+          "type": "array"
+        }
+      },
+      "required": [
+        "meeting_id",
+        "made_at",
+        "entry_day",
+        "label",
+        "signal",
+        "returns",
+        "relative"
+      ],
+      "title": "CallOutcome",
+      "type": "object"
+    },
+    "CatchUp": {
+      "description": "Ask for every event of a meeting after ``after_seq`` (reconnects).",
+      "properties": {
+        "after_seq": {
+          "minimum": 0,
+          "title": "After Seq",
+          "type": "integer"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "catch_up",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "meeting_id",
+        "after_seq"
+      ],
+      "title": "CatchUp",
+      "type": "object"
+    },
+    "CatchUpReply": {
+      "properties": {
+        "events": {
+          "items": {
+            "$ref": "#/$defs/Event"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "catch_up",
+          "default": "catch_up",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "meeting_id",
+        "events"
+      ],
+      "title": "CatchUpReply",
+      "type": "object"
+    },
+    "Category": {
+      "enum": [
+        "stock",
+        "macro",
+        "policy",
+        "earnings",
+        "calendar"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "ConfigErrorsOut": {
+      "properties": {
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/FieldError"
+          },
+          "title": "Errors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "errors"
+      ],
+      "title": "ConfigErrorsOut",
+      "type": "object"
+    },
+    "ConfigGroupOut": {
+      "properties": {
+        "applies": {
+          "items": {
+            "$ref": "#/$defs/Applies"
+          },
+          "title": "Applies",
+          "type": "array"
+        },
+        "configured": {
+          "title": "Configured",
+          "type": "boolean"
+        },
+        "editable": {
+          "title": "Editable",
+          "type": "boolean"
+        },
+        "json_schema": {
+          "additionalProperties": true,
+          "title": "Json Schema",
+          "type": "object"
+        },
+        "key_applies": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Applies"
+          },
+          "title": "Key Applies",
+          "type": "object"
+        },
+        "locked": {
+          "items": {
+            "$ref": "#/$defs/LockedOut"
+          },
+          "title": "Locked",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": true,
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "editable",
+        "applies",
+        "key_applies",
+        "locked",
+        "configured",
+        "json_schema",
+        "values"
+      ],
+      "title": "ConfigGroupOut",
+      "type": "object"
+    },
+    "ConfigOptionsOut": {
+      "properties": {
+        "mcp_servers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Mcp Servers",
+          "type": "array"
+        },
+        "model_providers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Model Providers",
+          "type": "object"
+        },
+        "models": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "role_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Role Ids",
+          "type": "array"
+        },
+        "skills": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Skills",
+          "type": "array"
+        },
+        "stage_kinds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Stage Kinds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "models",
+        "model_providers",
+        "mcp_servers",
+        "skills",
+        "role_ids",
+        "stage_kinds"
+      ],
+      "title": "ConfigOptionsOut",
+      "type": "object"
+    },
+    "ConfigOverviewOut": {
+      "properties": {
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/ConfigGroupOut"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "options": {
+          "$ref": "#/$defs/ConfigOptionsOut"
+        },
+        "secrets": {
+          "items": {
+            "$ref": "#/$defs/SecretStatusOut"
+          },
+          "title": "Secrets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "groups",
+        "secrets",
+        "options"
+      ],
+      "title": "ConfigOverviewOut",
+      "type": "object"
+    },
+    "ConfigSaveIn": {
+      "properties": {
+        "confirm_loosening": {
+          "default": false,
+          "title": "Confirm Loosening",
+          "type": "boolean"
+        },
+        "values": {
+          "additionalProperties": true,
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "values"
+      ],
+      "title": "ConfigSaveIn",
+      "type": "object"
+    },
+    "ConfigVersionOut": {
+      "properties": {
+        "changes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "saved_at": {
+          "format": "date-time",
+          "title": "Saved At",
+          "type": "string"
+        },
+        "version_id": {
+          "title": "Version Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version_id",
+        "saved_at",
+        "changes"
+      ],
+      "title": "ConfigVersionOut",
+      "type": "object"
+    },
+    "ConfirmChange": {
+      "description": "The user's Confirm or Dismiss on a change that adds risk.",
+      "properties": {
+        "accept": {
+          "title": "Accept",
+          "type": "boolean"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "source_seq": {
+          "minimum": 0,
+          "title": "Source Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "confirm_change",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "meeting_id",
+        "source_seq",
+        "accept"
+      ],
+      "title": "ConfirmChange",
+      "type": "object"
+    },
+    "CostWindow": {
+      "enum": [
+        "today",
+        "week",
+        "month",
+        "all"
+      ],
+      "type": "string"
+    },
+    "CostsOut": {
+      "properties": {
+        "daily_budget_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Daily Budget Usd"
+        },
+        "meetings": {
+          "title": "Meetings",
+          "type": "integer"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/ModelCostOut"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "month_usd": {
+          "title": "Month Usd",
+          "type": "string"
+        },
+        "monthly_budget_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Monthly Budget Usd"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/RoleCostOut"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Since"
+        },
+        "today_usd": {
+          "title": "Today Usd",
+          "type": "string"
+        },
+        "total_aud": {
+          "title": "Total Aud",
+          "type": "string"
+        },
+        "total_usd": {
+          "title": "Total Usd",
+          "type": "string"
+        },
+        "window": {
+          "$ref": "#/$defs/CostWindow"
+        }
+      },
+      "required": [
+        "window",
+        "since",
+        "total_usd",
+        "total_aud",
+        "meetings",
+        "models",
+        "roles",
+        "daily_budget_usd",
+        "monthly_budget_usd",
+        "today_usd",
+        "month_usd"
+      ],
+      "title": "CostsOut",
+      "type": "object"
+    },
+    "Direction": {
+      "enum": [
+        "bullish",
+        "bearish",
+        "neutral",
+        "unclear"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "ErrorMessage": {
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "type": {
+          "const": "error",
+          "default": "error",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "message"
+      ],
+      "title": "ErrorMessage",
+      "type": "object"
+    },
+    "Event": {
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "content": {
+          "additionalProperties": true,
+          "title": "Content",
+          "type": "object"
+        },
+        "decision_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision Id"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "parent_seq": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Seq"
+        },
+        "sender": {
+          "title": "Sender",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        },
+        "type": {
+          "$ref": "#/$defs/EventType"
+        }
+      },
+      "required": [
+        "meeting_id",
+        "seq",
+        "at",
+        "sender",
+        "type",
+        "symbol",
+        "decision_id",
+        "parent_seq",
+        "content"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "EventMessage": {
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/Event"
+        },
+        "type": {
+          "const": "event",
+          "default": "event",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "event"
+      ],
+      "title": "EventMessage",
+      "type": "object"
+    },
+    "EventType": {
+      "enum": [
+        "speech",
+        "tool_call",
+        "tool_result",
+        "status",
+        "decision",
+        "modification",
+        "user_message",
+        "countdown",
+        "order_status",
+        "absence",
+        "error",
+        "list_review",
+        "chart",
+        "invitation",
+        "data_status"
+      ],
+      "title": "EventType",
+      "type": "string"
+    },
+    "FieldError": {
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "message"
+      ],
+      "title": "FieldError",
+      "type": "object"
+    },
+    "HorizonStats": {
+      "properties": {
+        "directional": {
+          "title": "Directional",
+          "type": "integer"
+        },
+        "enough": {
+          "title": "Enough",
+          "type": "boolean"
+        },
+        "hit_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hit High"
+        },
+        "hit_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hit Low"
+        },
+        "hit_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hit Rate"
+        },
+        "hits": {
+          "title": "Hits",
+          "type": "integer"
+        },
+        "horizon_days": {
+          "title": "Horizon Days",
+          "type": "integer"
+        },
+        "ic": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ic"
+        },
+        "matured": {
+          "title": "Matured",
+          "type": "integer"
+        },
+        "mean_bear_rel": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mean Bear Rel"
+        },
+        "mean_bull_rel": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mean Bull Rel"
+        },
+        "spread": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spread"
+        }
+      },
+      "required": [
+        "horizon_days",
+        "matured",
+        "directional",
+        "hits",
+        "hit_rate",
+        "mean_bull_rel",
+        "mean_bear_rel",
+        "spread",
+        "ic",
+        "enough"
+      ],
+      "title": "HorizonStats",
+      "type": "object"
+    },
+    "InterviewOut": {
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "role_id": {
+          "title": "Role Id",
+          "type": "string"
+        },
+        "turns": {
+          "items": {
+            "$ref": "#/$defs/TurnOut"
+          },
+          "title": "Turns",
+          "type": "array"
+        },
+        "what": {
+          "default": "",
+          "title": "What",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role_id",
+        "meeting_id",
+        "turns"
+      ],
+      "title": "InterviewOut",
+      "type": "object"
+    },
+    "KindAttendanceOut": {
+      "properties": {
+        "bench": {
+          "items": {
+            "$ref": "#/$defs/BenchRoleOut"
+          },
+          "title": "Bench",
+          "type": "array"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/ReviewOut"
+          },
+          "title": "History",
+          "type": "array"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "pins": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pins",
+          "type": "array"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "bench",
+        "pins",
+        "review",
+        "history"
+      ],
+      "title": "KindAttendanceOut",
+      "type": "object"
+    },
+    "LessonChangeOut": {
+      "properties": {
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "lesson_id": {
+          "title": "Lesson Id",
+          "type": "integer"
+        },
+        "role_id": {
+          "title": "Role Id",
+          "type": "string"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "role_id",
+        "lesson_id",
+        "text"
+      ],
+      "title": "LessonChangeOut",
+      "type": "object"
+    },
+    "LessonOut": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "lesson_id": {
+          "title": "Lesson Id",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "text",
+        "created_at"
+      ],
+      "title": "LessonOut",
+      "type": "object"
+    },
+    "ListChangeOut": {
+      "properties": {
+        "action": {
+          "enum": [
+            "add",
+            "remove"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "change_id": {
+          "title": "Change Id",
+          "type": "integer"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        },
+        "undoable": {
+          "title": "Undoable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "change_id",
+        "symbol",
+        "action",
+        "reason",
+        "source",
+        "created_at",
+        "undoable"
+      ],
+      "title": "ListChangeOut",
+      "type": "object"
+    },
+    "ListEntryOut": {
+      "properties": {
+        "held": {
+          "title": "Held",
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "etf",
+            "stock",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sector"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "kind",
+        "sector",
+        "reason",
+        "held"
+      ],
+      "title": "ListEntryOut",
+      "type": "object"
+    },
+    "LockedOut": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "reason",
+        "text"
+      ],
+      "title": "LockedOut",
+      "type": "object"
+    },
+    "Loosening": {
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "new": {
+          "title": "New",
+          "type": "string"
+        },
+        "old": {
+          "title": "Old",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "old",
+        "new"
+      ],
+      "title": "Loosening",
+      "type": "object"
+    },
+    "LooseningOut": {
+      "properties": {
+        "loosenings": {
+          "items": {
+            "$ref": "#/$defs/Loosening"
+          },
+          "title": "Loosenings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "loosenings"
+      ],
+      "title": "LooseningOut",
+      "type": "object"
+    },
+    "ManagerAnswer": {
+      "properties": {
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "type": {
+          "const": "manager_answer",
+          "default": "manager_answer",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "answer"
+      ],
+      "title": "ManagerAnswer",
+      "type": "object"
+    },
+    "MeetingDetailOut": {
+      "properties": {
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ended At"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "llm_cost_aud": {
+          "title": "Llm Cost Aud",
+          "type": "string"
+        },
+        "llm_cost_usd": {
+          "title": "Llm Cost Usd",
+          "type": "string"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "symbols": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Symbols",
+          "type": "array"
+        },
+        "trigger": {
+          "title": "Trigger",
+          "type": "string"
+        }
+      },
+      "required": [
+        "meeting_id",
+        "kind",
+        "trigger",
+        "symbols",
+        "status",
+        "started_at",
+        "ended_at",
+        "llm_cost_usd",
+        "llm_cost_aud"
+      ],
+      "title": "MeetingDetailOut",
+      "type": "object"
+    },
+    "MeetingOut": {
+      "properties": {
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ended At"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "symbols": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Symbols",
+          "type": "array"
+        },
+        "trigger": {
+          "title": "Trigger",
+          "type": "string"
+        }
+      },
+      "required": [
+        "meeting_id",
+        "kind",
+        "trigger",
+        "symbols",
+        "status",
+        "started_at",
+        "ended_at"
+      ],
+      "title": "MeetingOut",
+      "type": "object"
+    },
+    "ModelCostOut": {
+      "properties": {
+        "cache_read_tokens": {
+          "title": "Cache Read Tokens",
+          "type": "integer"
+        },
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "cost_aud": {
+          "title": "Cost Aud",
+          "type": "string"
+        },
+        "cost_usd": {
+          "title": "Cost Usd",
+          "type": "string"
+        },
+        "input_tokens": {
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "meetings": {
+          "title": "Meetings",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "output_tokens": {
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "per_meeting_usd": {
+          "title": "Per Meeting Usd",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider"
+        }
+      },
+      "required": [
+        "model",
+        "provider",
+        "calls",
+        "meetings",
+        "input_tokens",
+        "output_tokens",
+        "cache_read_tokens",
+        "cost_usd",
+        "cost_aud",
+        "per_meeting_usd"
+      ],
+      "title": "ModelCostOut",
+      "type": "object"
+    },
+    "NewsItem": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "headline": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Headline",
+          "type": "string"
+        },
+        "item_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Item Id",
+          "type": "string"
+        },
+        "official": {
+          "default": false,
+          "title": "Official",
+          "type": "boolean"
+        },
+        "published_at": {
+          "format": "date-time",
+          "title": "Published At",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Summary",
+          "type": "string"
+        },
+        "symbols": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9.]{0,9}$",
+            "type": "string"
+          },
+          "title": "Symbols",
+          "type": "array"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "item_id",
+        "source",
+        "category",
+        "headline",
+        "published_at",
+        "fetched_at"
+      ],
+      "title": "NewsItem",
+      "type": "object"
+    },
+    "NewsListOut": {
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/StoredItem"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "items"
+      ],
+      "title": "NewsListOut",
+      "type": "object"
+    },
+    "PinsIn": {
+      "properties": {
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "roles"
+      ],
+      "title": "PinsIn",
+      "type": "object"
+    },
+    "PremarketJobOut": {
+      "properties": {
+        "meeting_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Meeting Id"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "meeting_id"
+      ],
+      "title": "PremarketJobOut",
+      "type": "object"
+    },
+    "PromptIn": {
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "PromptIn",
+      "type": "object"
+    },
+    "PromptOut": {
+      "properties": {
+        "is_custom": {
+          "title": "Is Custom",
+          "type": "boolean"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "text",
+        "is_custom"
+      ],
+      "title": "PromptOut",
+      "type": "object"
+    },
+    "ProposalOut": {
+      "properties": {
+        "current_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Model"
+        },
+        "current_prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Prompt"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Display Name"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "lesson_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lesson Text"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "prompt_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Text"
+        },
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "replaced_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaced Text"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Result"
+        },
+        "role_id": {
+          "title": "Role Id",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "kind",
+        "role_id",
+        "reason",
+        "status",
+        "result"
+      ],
+      "title": "ProposalOut",
+      "type": "object"
+    },
+    "ReflectionOut": {
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finished At"
+        },
+        "headline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Headline"
+        },
+        "interviews": {
+          "items": {
+            "$ref": "#/$defs/InterviewOut"
+          },
+          "title": "Interviews",
+          "type": "array"
+        },
+        "lesson_changes": {
+          "items": {
+            "$ref": "#/$defs/LessonChangeOut"
+          },
+          "title": "Lesson Changes",
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "proposals": {
+          "items": {
+            "$ref": "#/$defs/ProposalOut"
+          },
+          "title": "Proposals",
+          "type": "array"
+        },
+        "reflection_id": {
+          "title": "Reflection Id",
+          "type": "integer"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Summary"
+        },
+        "trigger": {
+          "title": "Trigger",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reflection_id",
+        "trigger",
+        "status",
+        "started_at",
+        "finished_at",
+        "headline",
+        "summary",
+        "interviews",
+        "lesson_changes",
+        "notes",
+        "proposals",
+        "error"
+      ],
+      "title": "ReflectionOut",
+      "type": "object"
+    },
+    "ReflectionsOut": {
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "pending": {
+          "title": "Pending",
+          "type": "integer"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "reflections": {
+          "items": {
+            "$ref": "#/$defs/ReflectionOut"
+          },
+          "title": "Reflections",
+          "type": "array"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/RoleLessonsOut"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "running": {
+          "title": "Running",
+          "type": "boolean"
+        },
+        "symbol_lessons": {
+          "items": {
+            "$ref": "#/$defs/SymbolLessonOut"
+          },
+          "title": "Symbol Lessons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "available",
+        "reason",
+        "running",
+        "pending",
+        "reflections",
+        "roles",
+        "symbol_lessons"
+      ],
+      "title": "ReflectionsOut",
+      "type": "object"
+    },
+    "ReviewOut": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "next_invites": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Next Invites",
+          "type": "array"
+        },
+        "not_needed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Needed",
+          "type": "array"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "useful": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Useful",
+          "type": "array"
+        }
+      },
+      "required": [
+        "meeting_id",
+        "created_at",
+        "summary",
+        "useful",
+        "not_needed",
+        "next_invites",
+        "reason"
+      ],
+      "title": "ReviewOut",
+      "type": "object"
+    },
+    "RoleCostOut": {
+      "properties": {
+        "cost_usd": {
+          "title": "Cost Usd",
+          "type": "string"
+        },
+        "current_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current Model"
+        },
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/RoleModelCostOut"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "role_id": {
+          "title": "Role Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role_id",
+        "display_name",
+        "current_model",
+        "cost_usd",
+        "models"
+      ],
+      "title": "RoleCostOut",
+      "type": "object"
+    },
+    "RoleLessonsOut": {
+      "properties": {
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "lessons": {
+          "items": {
+            "$ref": "#/$defs/LessonOut"
+          },
+          "title": "Lessons",
+          "type": "array"
+        },
+        "limit": {
+          "title": "Limit",
+          "type": "integer"
+        },
+        "prompt_chars": {
+          "title": "Prompt Chars",
+          "type": "integer"
+        },
+        "role_id": {
+          "title": "Role Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role_id",
+        "display_name",
+        "lessons",
+        "limit",
+        "prompt_chars"
+      ],
+      "title": "RoleLessonsOut",
+      "type": "object"
+    },
+    "RoleModelCostOut": {
+      "properties": {
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "title": "Cost Usd",
+          "type": "string"
+        },
+        "meetings": {
+          "title": "Meetings",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "per_meeting_usd": {
+          "title": "Per Meeting Usd",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider"
+        }
+      },
+      "required": [
+        "model",
+        "provider",
+        "calls",
+        "meetings",
+        "cost_usd",
+        "per_meeting_usd"
+      ],
+      "title": "RoleModelCostOut",
+      "type": "object"
+    },
+    "RoleOut": {
+      "properties": {
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "mcp_servers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Mcp Servers",
+          "type": "array"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model"
+        },
+        "skills": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Skills",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "display_name",
+        "kind",
+        "model",
+        "mcp_servers",
+        "skills"
+      ],
+      "title": "RoleOut",
+      "type": "object"
+    },
+    "RoleRecord": {
+      "properties": {
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "horizons": {
+          "items": {
+            "$ref": "#/$defs/HorizonStats"
+          },
+          "title": "Horizons",
+          "type": "array"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "role_id": {
+          "title": "Role Id",
+          "type": "string"
+        },
+        "symbols": {
+          "items": {
+            "$ref": "#/$defs/SymbolRecord"
+          },
+          "title": "Symbols",
+          "type": "array"
+        }
+      },
+      "required": [
+        "role_id",
+        "kind",
+        "calls",
+        "horizons",
+        "symbols"
+      ],
+      "title": "RoleRecord",
+      "type": "object"
+    },
+    "RolesOut": {
+      "properties": {
+        "meetings": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Meetings",
+          "type": "object"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/RoleOut"
+          },
+          "title": "Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "roles",
+        "meetings"
+      ],
+      "title": "RolesOut",
+      "type": "object"
+    },
+    "RollbackIn": {
+      "properties": {
+        "confirm_loosening": {
+          "default": false,
+          "title": "Confirm Loosening",
+          "type": "boolean"
+        }
+      },
+      "title": "RollbackIn",
+      "type": "object"
+    },
+    "RunningMeeting": {
+      "properties": {
+        "last_seq": {
+          "title": "Last Seq",
+          "type": "integer"
+        },
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "meeting_id",
+        "last_seq"
+      ],
+      "title": "RunningMeeting",
+      "type": "object"
+    },
+    "ScheduleTodayOut": {
+      "properties": {
+        "premarket": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PremarketJobOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "premarket"
+      ],
+      "title": "ScheduleTodayOut",
+      "type": "object"
+    },
+    "Scope": {
+      "enum": [
+        "market",
+        "sector",
+        "symbol"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "SecretStatusOut": {
+      "properties": {
+        "is_set": {
+          "title": "Is Set",
+          "type": "boolean"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "is_set"
+      ],
+      "title": "SecretStatusOut",
+      "type": "object"
+    },
+    "SendMessage": {
+      "description": "The user's message; with no meeting id it is a question for the Manager.",
+      "properties": {
+        "meeting_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Meeting Id"
+        },
+        "text": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "message",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "meeting_id",
+        "text"
+      ],
+      "title": "SendMessage",
+      "type": "object"
+    },
+    "Snapshot": {
+      "properties": {
+        "running": {
+          "items": {
+            "$ref": "#/$defs/RunningMeeting"
+          },
+          "title": "Running",
+          "type": "array"
+        },
+        "type": {
+          "const": "snapshot",
+          "default": "snapshot",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "running"
+      ],
+      "title": "Snapshot",
+      "type": "object"
+    },
+    "SourceInfo": {
+      "properties": {
+        "author": {
+          "title": "Author",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "author",
+        "url"
+      ],
+      "title": "SourceInfo",
+      "type": "object"
+    },
+    "SourceOut": {
+      "properties": {
+        "items_seen": {
+          "title": "Items Seen",
+          "type": "integer"
+        },
+        "last_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Error"
+        },
+        "median_latency_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Median Latency S"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "newest_item_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Newest Item At"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "state",
+        "note",
+        "items_seen",
+        "newest_item_at",
+        "median_latency_s",
+        "last_error"
+      ],
+      "title": "SourceOut",
+      "type": "object"
+    },
+    "SourcesOut": {
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceOut"
+          },
+          "title": "Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "sources"
+      ],
+      "title": "SourcesOut",
+      "type": "object"
+    },
+    "StartMeetingIn": {
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "symbols": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9.]{0,9}$",
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Symbols",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "StartMeetingIn",
+      "type": "object"
+    },
+    "StartMeetingOut": {
+      "properties": {
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "meeting_id"
+      ],
+      "title": "StartMeetingOut",
+      "type": "object"
+    },
+    "StartedReflectionOut": {
+      "properties": {
+        "reflection_id": {
+          "title": "Reflection Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reflection_id"
+      ],
+      "title": "StartedReflectionOut",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "trial",
+        "active",
+        "demoted"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "StoredItem": {
+      "additionalProperties": false,
+      "description": "An item as read back from the store, with its verdict if it has one.",
+      "properties": {
+        "filter_reason": {
+          "title": "Filter Reason",
+          "type": "string"
+        },
+        "item": {
+          "$ref": "#/$defs/NewsItem"
+        },
+        "passed_filter": {
+          "title": "Passed Filter",
+          "type": "boolean"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "item",
+        "passed_filter",
+        "filter_reason"
+      ],
+      "title": "StoredItem",
+      "type": "object"
+    },
+    "StrategiesOut": {
+      "properties": {
+        "snapshot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StrategyLabSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "snapshot"
+      ],
+      "title": "StrategiesOut",
+      "type": "object"
+    },
+    "StrategyInfo": {
+      "properties": {
+        "differs": {
+          "title": "Differs",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "live_since": {
+          "format": "date",
+          "title": "Live Since",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceInfo"
+        },
+        "style": {
+          "$ref": "#/$defs/Style"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "style",
+        "params",
+        "live_since",
+        "summary",
+        "source",
+        "differs"
+      ],
+      "title": "StrategyInfo",
+      "type": "object"
+    },
+    "StrategyLabSnapshot": {
+      "properties": {
+        "computed_at": {
+          "format": "date-time",
+          "title": "Computed At",
+          "type": "string"
+        },
+        "cost_bps": {
+          "title": "Cost Bps",
+          "type": "number"
+        },
+        "demote_hit_rate": {
+          "title": "Demote Hit Rate",
+          "type": "number"
+        },
+        "hit_horizon_days": {
+          "title": "Hit Horizon Days",
+          "type": "integer"
+        },
+        "min_entries": {
+          "title": "Min Entries",
+          "type": "integer"
+        },
+        "min_live_days": {
+          "title": "Min Live Days",
+          "type": "integer"
+        },
+        "price_source": {
+          "title": "Price Source",
+          "type": "string"
+        },
+        "skipped_symbols": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Skipped Symbols",
+          "type": "array"
+        },
+        "strategies": {
+          "items": {
+            "$ref": "#/$defs/StrategyRecord"
+          },
+          "title": "Strategies",
+          "type": "array"
+        },
+        "symbols": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Symbols",
+          "type": "array"
+        }
+      },
+      "required": [
+        "computed_at",
+        "price_source",
+        "cost_bps",
+        "hit_horizon_days",
+        "min_live_days",
+        "min_entries",
+        "demote_hit_rate",
+        "symbols",
+        "skipped_symbols",
+        "strategies"
+      ],
+      "title": "StrategyLabSnapshot",
+      "type": "object"
+    },
+    "StrategyRecord": {
+      "properties": {
+        "backtest": {
+          "$ref": "#/$defs/WindowStats"
+        },
+        "info": {
+          "$ref": "#/$defs/StrategyInfo"
+        },
+        "live": {
+          "$ref": "#/$defs/WindowStats"
+        },
+        "rank": {
+          "title": "Rank",
+          "type": "integer"
+        },
+        "ranked_on": {
+          "title": "Ranked On",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "required": [
+        "info",
+        "status",
+        "rank",
+        "ranked_on",
+        "backtest",
+        "live"
+      ],
+      "title": "StrategyRecord",
+      "type": "object"
+    },
+    "Style": {
+      "enum": [
+        "trend",
+        "breakout",
+        "momentum",
+        "mean_reversion"
+      ],
+      "title": "Style",
+      "type": "string"
+    },
+    "SummaryOut": {
+      "properties": {
+        "cash_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cash Usd"
+        },
+        "effective_equity_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Equity Usd"
+        },
+        "equity_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Equity Usd"
+        },
+        "llm_cost_aud": {
+          "title": "Llm Cost Aud",
+          "type": "string"
+        },
+        "llm_cost_usd": {
+          "title": "Llm Cost Usd",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cash_usd",
+        "equity_usd",
+        "effective_equity_usd",
+        "llm_cost_usd",
+        "llm_cost_aud"
+      ],
+      "title": "SummaryOut",
+      "type": "object"
+    },
+    "SymbolLessonOut": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "lesson_id": {
+          "title": "Lesson Id",
+          "type": "integer"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "symbol",
+        "text",
+        "created_at"
+      ],
+      "title": "SymbolLessonOut",
+      "type": "object"
+    },
+    "SymbolRecord": {
+      "properties": {
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "horizons": {
+          "items": {
+            "$ref": "#/$defs/HorizonStats"
+          },
+          "title": "Horizons",
+          "type": "array"
+        },
+        "outcomes": {
+          "items": {
+            "$ref": "#/$defs/CallOutcome"
+          },
+          "title": "Outcomes",
+          "type": "array"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "calls",
+        "horizons",
+        "outcomes"
+      ],
+      "title": "SymbolRecord",
+      "type": "object"
+    },
+    "TrackRecord": {
+      "properties": {
+        "computed_at": {
+          "format": "date-time",
+          "title": "Computed At",
+          "type": "string"
+        },
+        "first_entry_day": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Entry Day"
+        },
+        "horizons": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Horizons",
+          "type": "array"
+        },
+        "last_entry_day": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Entry Day"
+        },
+        "min_sample": {
+          "title": "Min Sample",
+          "type": "integer"
+        },
+        "price_source": {
+          "title": "Price Source",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/RoleRecord"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "skipped_symbols": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Skipped Symbols",
+          "type": "array"
+        }
+      },
+      "required": [
+        "computed_at",
+        "price_source",
+        "horizons",
+        "min_sample",
+        "roles",
+        "skipped_symbols"
+      ],
+      "title": "TrackRecord",
+      "type": "object"
+    },
+    "TrackRecordOut": {
+      "properties": {
+        "record": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrackRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "record"
+      ],
+      "title": "TrackRecordOut",
+      "type": "object"
+    },
+    "TurnOut": {
+      "properties": {
+        "speaker": {
+          "title": "Speaker",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "speaker",
+        "text"
+      ],
+      "title": "TurnOut",
+      "type": "object"
+    },
+    "Urgency": {
+      "enum": [
+        "now",
+        "today",
+        "watch"
+      ],
+      "title": "Urgency",
+      "type": "string"
+    },
+    "Verdict": {
+      "additionalProperties": false,
+      "description": "One item's triage result, from the model or from the fail-safe rules.",
+      "properties": {
+        "affected_symbols": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9.]{0,9}$",
+            "type": "string"
+          },
+          "title": "Affected Symbols",
+          "type": "array"
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "headline_local": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Headline Local"
+        },
+        "origin": {
+          "$ref": "#/$defs/VerdictOrigin",
+          "default": "llm"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Reason",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "score": {
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Score",
+          "type": "integer"
+        },
+        "triaged_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Triaged At"
+        },
+        "urgency": {
+          "$ref": "#/$defs/Urgency"
+        }
+      },
+      "required": [
+        "score",
+        "scope",
+        "direction",
+        "urgency"
+      ],
+      "title": "Verdict",
+      "type": "object"
+    },
+    "VerdictOrigin": {
+      "enum": [
+        "llm",
+        "rule"
+      ],
+      "type": "string"
+    },
+    "WatchlistOut": {
+      "properties": {
+        "breadth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Breadth"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/ListChangeOut"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/ListEntryOut"
+          },
+          "title": "Entries",
+          "type": "array"
+        },
+        "scheduler_on": {
+          "title": "Scheduler On",
+          "type": "boolean"
+        },
+        "seeded_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Seeded At"
+        }
+      },
+      "required": [
+        "entries",
+        "changes",
+        "breadth",
+        "seeded_at",
+        "scheduler_on"
+      ],
+      "title": "WatchlistOut",
+      "type": "object"
+    },
+    "WindowStats": {
+      "properties": {
+        "avg_exposure": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Avg Exposure"
+        },
+        "days": {
+          "title": "Days",
+          "type": "integer"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End"
+        },
+        "entries": {
+          "title": "Entries",
+          "type": "integer"
+        },
+        "hit_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hit Rate"
+        },
+        "hits": {
+          "title": "Hits",
+          "type": "integer"
+        },
+        "matured": {
+          "title": "Matured",
+          "type": "integer"
+        },
+        "max_drawdown": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Drawdown"
+        },
+        "pool_return": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pool Return"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "spy_return": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spy Return"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start"
+        },
+        "total_return": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Return"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "days",
+        "total_return",
+        "pool_return",
+        "spy_return",
+        "max_drawdown",
+        "avg_exposure",
+        "entries",
+        "matured",
+        "hits",
+        "hit_rate",
+        "score"
+      ],
+      "title": "WindowStats",
+      "type": "object"
+    }
+  },
+  "description": "Not sent anywhere: a root that names every type the page uses.",
+  "properties": {
+    "answer": {
+      "$ref": "#/$defs/AskOut"
+    },
+    "ask": {
+      "$ref": "#/$defs/AskIn"
+    },
+    "attendance": {
+      "$ref": "#/$defs/AttendanceOut"
+    },
+    "client_message": {
+      "discriminator": {
+        "mapping": {
+          "catch_up": "#/$defs/CatchUp",
+          "confirm_change": "#/$defs/ConfirmChange",
+          "message": "#/$defs/SendMessage"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SendMessage"
+        },
+        {
+          "$ref": "#/$defs/CatchUp"
+        },
+        {
+          "$ref": "#/$defs/ConfirmChange"
+        }
+      ],
+      "title": "Client Message"
+    },
+    "config": {
+      "$ref": "#/$defs/ConfigOverviewOut"
+    },
+    "config_errors": {
+      "$ref": "#/$defs/ConfigErrorsOut"
+    },
+    "config_version": {
+      "$ref": "#/$defs/ConfigVersionOut"
+    },
+    "costs": {
+      "$ref": "#/$defs/CostsOut"
+    },
+    "event": {
+      "$ref": "#/$defs/Event"
+    },
+    "kind_attendance": {
+      "$ref": "#/$defs/KindAttendanceOut"
+    },
+    "loosening": {
+      "$ref": "#/$defs/LooseningOut"
+    },
+    "meeting": {
+      "$ref": "#/$defs/MeetingOut"
+    },
+    "meeting_detail": {
+      "$ref": "#/$defs/MeetingDetailOut"
+    },
+    "news": {
+      "$ref": "#/$defs/NewsListOut"
+    },
+    "news_alerts": {
+      "$ref": "#/$defs/AlertListOut"
+    },
+    "news_briefing": {
+      "$ref": "#/$defs/BriefingOut"
+    },
+    "news_sources": {
+      "$ref": "#/$defs/SourcesOut"
+    },
+    "prompt": {
+      "$ref": "#/$defs/PromptOut"
+    },
+    "proposal": {
+      "$ref": "#/$defs/ProposalOut"
+    },
+    "reflections": {
+      "$ref": "#/$defs/ReflectionsOut"
+    },
+    "roles": {
+      "$ref": "#/$defs/RolesOut"
+    },
+    "rollback": {
+      "$ref": "#/$defs/RollbackIn"
+    },
+    "save_config": {
+      "$ref": "#/$defs/ConfigSaveIn"
+    },
+    "save_pins": {
+      "$ref": "#/$defs/PinsIn"
+    },
+    "save_prompt": {
+      "$ref": "#/$defs/PromptIn"
+    },
+    "schedule_today": {
+      "$ref": "#/$defs/ScheduleTodayOut"
+    },
+    "server_message": {
+      "discriminator": {
+        "mapping": {
+          "catch_up": "#/$defs/CatchUpReply",
+          "error": "#/$defs/ErrorMessage",
+          "event": "#/$defs/EventMessage",
+          "manager_answer": "#/$defs/ManagerAnswer",
+          "snapshot": "#/$defs/Snapshot"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Snapshot"
+        },
+        {
+          "$ref": "#/$defs/EventMessage"
+        },
+        {
+          "$ref": "#/$defs/CatchUpReply"
+        },
+        {
+          "$ref": "#/$defs/ManagerAnswer"
+        },
+        {
+          "$ref": "#/$defs/ErrorMessage"
+        }
+      ],
+      "title": "Server Message"
+    },
+    "start_meeting": {
+      "$ref": "#/$defs/StartMeetingIn"
+    },
+    "started_meeting": {
+      "$ref": "#/$defs/StartMeetingOut"
+    },
+    "started_reflection": {
+      "$ref": "#/$defs/StartedReflectionOut"
+    },
+    "strategies": {
+      "$ref": "#/$defs/StrategiesOut"
+    },
+    "summary": {
+      "$ref": "#/$defs/SummaryOut"
+    },
+    "track_record": {
+      "$ref": "#/$defs/TrackRecordOut"
+    },
+    "watchlist": {
+      "$ref": "#/$defs/WatchlistOut"
+    }
+  },
+  "required": [
+    "server_message",
+    "client_message",
+    "event",
+    "meeting",
+    "meeting_detail",
+    "roles",
+    "summary",
+    "start_meeting",
+    "started_meeting",
+    "ask",
+    "answer",
+    "watchlist",
+    "config",
+    "save_config",
+    "config_errors",
+    "loosening",
+    "config_version",
+    "rollback",
+    "prompt",
+    "save_prompt",
+    "attendance",
+    "kind_attendance",
+    "reflections",
+    "started_reflection",
+    "proposal",
+    "save_pins",
+    "schedule_today",
+    "news",
+    "news_alerts",
+    "news_sources",
+    "news_briefing",
+    "track_record",
+    "strategies",
+    "costs"
+  ],
+  "title": "WebApi",
+  "type": "object"
+}

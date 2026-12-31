@@ -1,0 +1,111 @@
+# Meeting roles. Copy to config/local/roles.yaml to use.
+# kind: llm roles need a model and a prompt file; code roles run fixed code.
+# mcp_servers lists the tool servers a role may use; only the execution role may
+# list broker-trading (checked at startup). tools optionally limits a server to
+# some of its tools; no LLM role may ever list place_order or cancel_order.
+roles:
+  - id: technical_analyst
+    display_name: Technical Analyst
+    description: "Reads price and volume: trend, momentum, support and resistance. Core; every meeting has at least this grounded report."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/technical_analyst.md
+    mcp_servers: [market-data]
+    skills: [technical-indicators, strategy-library]
+  - id: fundamentals_analyst
+    display_name: Fundamentals Analyst
+    description: "Reads earnings, margins, guidance and valuation. Useful around earnings or when the price moved on business news."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/fundamentals_analyst.md
+    mcp_servers: [fundamentals]
+    skills: [earnings-reading]
+  - id: news_analyst
+    display_name: News Analyst
+    description: "Reads company and macro news and judges the impact. Useful when there is fresh news, an event or a big gap."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/news_analyst.md
+    mcp_servers: [news]
+    skills: [event-impact]
+  - id: sentiment_analyst
+    display_name: Sentiment Analyst
+    description: "Reads social media and crowd mood. Useful for meme-prone or heavily discussed names."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/sentiment_analyst.md
+    mcp_servers: [social]
+  - id: bull_researcher
+    display_name: Bull Researcher
+    description: "Argues the case for buying from the analyst reports. Invited with the bear researcher when the reports disagree or the call is close."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/bull_researcher.md
+    mcp_servers: [market-data, fundamentals, news, social]
+  - id: bear_researcher
+    display_name: Bear Researcher
+    description: "Argues the case against buying from the analyst reports. Invited with the bull researcher when the reports disagree or the call is close."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/bear_researcher.md
+    mcp_servers: [market-data, fundamentals, news, social]
+  - id: research_manager
+    display_name: Research Manager
+    description: "Weighs the reports and the debate and writes the research summary. Core; also reviews the consideration list."
+    kind: llm
+    model: claude-sonnet-5-5
+    prompt: prompts/research_manager.md
+    mcp_servers: [market-data, fundamentals, news, social]
+  - id: trader
+    display_name: Trader
+    description: "Turns the research summary into a rating and target position. Core."
+    kind: llm
+    model: claude-sonnet-5-5
+    prompt: prompts/trader.md
+    mcp_servers: [broker-readonly]
+    skills: [rating-to-position]
+  - id: aggressive_risk
+    display_name: Aggressive Risk Debater
+    description: "Argues for taking more risk on the trader's plan. Invited with the other risk debaters for large or volatile positions."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/aggressive_risk.md
+  - id: conservative_risk
+    display_name: Conservative Risk Debater
+    description: "Argues for taking less risk on the trader's plan. Invited with the other risk debaters for large or volatile positions."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/conservative_risk.md
+  - id: neutral_risk
+    display_name: Neutral Risk Debater
+    description: "Balances the two risk views. Invited with the other risk debaters for large or volatile positions."
+    kind: llm
+    model: claude-haiku-5-5
+    prompt: prompts/neutral_risk.md
+  - id: portfolio_manager
+    display_name: Portfolio Manager
+    description: "Makes the final decision within the risk limits; may only be more conservative than the trader. Core."
+    kind: llm
+    model: claude-sonnet-5-5
+    prompt: prompts/portfolio_manager.md
+    mcp_servers: [broker-readonly, risk-status, market-data]
+    tools: {market-data: [get_market_breadth]}
+    skills: [market-breadth-reading]
+  - id: manager
+    display_name: Manager
+    description: "Chairs the meeting, calls bench roles in, reports to the user and reviews attendance at the close. Core."
+    kind: llm
+    model: claude-sonnet-5-5
+    prompt: prompts/manager.md
+    mcp_servers: [broker-readonly, notify, market-data]
+    tools: {market-data: [get_market_breadth]}
+  - id: execution
+    display_name: Execution
+    kind: code
+    mcp_servers: [broker-trading]
+  - id: coach
+    display_name: Coach
+    description: "Reviews recent meetings weekly, interviews roles that erred and proposes improvements. Never attends meetings."
+    kind: llm
+    model: claude-sonnet-5-5
+    prompt: prompts/coach.md

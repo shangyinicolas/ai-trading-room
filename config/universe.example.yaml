@@ -1,0 +1,142 @@
+# Eligible pool. Copy to config/local/universe.yaml to use.
+# Only symbols listed here can go on the consideration list or be bought;
+# held positions can always be sold.
+#
+# The stock list is a hand-made snapshot (2026-11): US large caps with a market
+# cap above US$50B, a share price above US$5 and average daily dollar volume
+# above US$25M, at least two per sector. Edit it by hand; refreshing it
+# automatically is not built yet.
+
+# Unleveraged ETFs. group: index (broad market), sector (one per S&P sector,
+# used to rank sector strength), haven (added when breadth is weak).
+etfs:
+  SPY: {group: index}
+  QQQ: {group: index}
+  IWM: {group: index}
+  DIA: {group: index}
+  XLK: {group: sector, name: Technology}
+  XLC: {group: sector, name: Communication Services}
+  XLY: {group: sector, name: Consumer Discretionary}
+  XLF: {group: sector, name: Financials}
+  XLV: {group: sector, name: Health Care}
+  XLP: {group: sector, name: Consumer Staples}
+  XLE: {group: sector, name: Energy}
+  XLI: {group: sector, name: Industrials}
+  XLU: {group: sector, name: Utilities}
+  XLB: {group: sector, name: Materials}
+  XLRE: {group: sector, name: Real Estate}
+  TLT: {group: haven}
+  GLD: {group: haven}
+
+# Individual stocks, each with the sector ETF it belongs to.
+stocks:
+  AAPL: {sector: XLK}
+  MSFT: {sector: XLK}
+  NVDA: {sector: XLK}
+  AVGO: {sector: XLK}
+  ORCL: {sector: XLK}
+  AMD: {sector: XLK}
+  CRM: {sector: XLK}
+  CSCO: {sector: XLK}
+  ADBE: {sector: XLK}
+  QCOM: {sector: XLK}
+  MU: {sector: XLK}
+  GOOGL: {sector: XLC}
+  META: {sector: XLC}
+  NFLX: {sector: XLC}
+  TMUS: {sector: XLC}
+  DIS: {sector: XLC}
+  VZ: {sector: XLC}
+  AMZN: {sector: XLY}
+  TSLA: {sector: XLY}
+  HD: {sector: XLY}
+  MCD: {sector: XLY}
+  BKNG: {sector: XLY}
+  LOW: {sector: XLY}
+  TJX: {sector: XLY}
+  JPM: {sector: XLF}
+  V: {sector: XLF}
+  MA: {sector: XLF}
+  BAC: {sector: XLF}
+  WFC: {sector: XLF}
+  GS: {sector: XLF}
+  MS: {sector: XLF}
+  AXP: {sector: XLF}
+  LLY: {sector: XLV}
+  UNH: {sector: XLV}
+  JNJ: {sector: XLV}
+  ABBV: {sector: XLV}
+  MRK: {sector: XLV}
+  TMO: {sector: XLV}
+  ABT: {sector: XLV}
+  ISRG: {sector: XLV}
+  WMT: {sector: XLP}
+  COST: {sector: XLP}
+  PG: {sector: XLP}
+  KO: {sector: XLP}
+  PEP: {sector: XLP}
+  PM: {sector: XLP}
+  XOM: {sector: XLE}
+  CVX: {sector: XLE}
+  COP: {sector: XLE}
+  EOG: {sector: XLE}
+  GE: {sector: XLI}
+  CAT: {sector: XLI}
+  RTX: {sector: XLI}
+  HON: {sector: XLI}
+  UNP: {sector: XLI}
+  BA: {sector: XLI}
+  DE: {sector: XLI}
+  NEE: {sector: XLU}
+  SO: {sector: XLU}
+  DUK: {sector: XLU}
+  CEG: {sector: XLU}
+  LIN: {sector: XLB}
+  SHW: {sector: XLB}
+  FCX: {sector: XLB}
+  PLD: {sector: XLRE}
+  AMT: {sector: XLRE}
+  EQIX: {sector: XLRE}
+  WELL: {sector: XLRE}
+
+# 1x inverse ETFs, each mapped to the ETF it shorts. They never go on the
+# consideration list; the portfolio manager uses them to hedge.
+inverse_etfs:
+  SH: SPY
+  PSQ: QQQ
+
+# Rules for generating the consideration list; these are the defaults.
+seed:
+  always: [SPY, QQQ]
+  top_sectors: 3
+  havens_below_breadth: 40
+  stocks_per_sector: 3
+  max_stocks: 8
+  trend_sma_days: 50
+  return_days: 20
+
+# A broad-market ETF held beside the stocks. Its weight follows SPY against its
+# 200-day average; the pre-market meeting reviews it once a week. Off by default.
+# Also add this stage after manager_open in config/local/meeting.yaml:
+#   - {kind: core_etf, roles: [bull_researcher, bear_researcher, portfolio_manager]}
+# core:
+#   enabled: true
+#   symbol: SPYM
+#   weak_weight_pct: "0.20"
+#   middle_weight_pct: "0.30"
+#   strong_weight_pct: "0.40"
+#   band_pct: "0.02"
+#   drop_pct: "0.07"
+#   drift_pct: "0.05"
+
+# Symbols found each day by rule among the S&P 500 (earnings jumps on volume,
+# relative strength leaders) and added to the pool for a few days. Off by default.
+# dynamic:
+#   enabled: true
+#   file: data/dynamic_pool.json
+#   max_entries: 10
+#   valid_days: 5
+#   min_market_cap_billion: 50
+#   min_price_usd: 5
+#   min_dollar_volume_million: 25
+#   strength_top_pct: 10

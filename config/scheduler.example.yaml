@@ -1,0 +1,53 @@
+# Meeting schedule, small-capital mode. Copy to
+# config/local/scheduler.yaml and set enabled: true to let the backend start
+# meetings by itself. All times are New York times.
+enabled: false
+tick_s: 30
+premarket_at: "08:30"
+open_at: "09:30"
+close_at: "16:00"
+# After the close the track record (every verdict scored against SPY) is
+# rescored once a day from yfinance prices. Must be after close_at.
+track_record_at: "17:00"
+# The strategy library's shadow ledger (paper only, never orders) is rescored
+# once a day after the close. Must be after close_at.
+strategy_lab_at: "17:10"
+# Held symbols are checked for big daily moves in this window; it must stay
+# within regular hours (no session rules for extended-hours orders yet).
+move_check_from: "09:30"
+move_check_until: "16:00"
+move_threshold_pct: "0.03"
+# At the open, pre-market limits move to the quote read at release (orders
+# keep their quantity, so a buy costs at most this much more); an order whose price gapped more than this is cancelled,
+# not chased. Must be above 0.
+reprice_max_gap_pct: "0.05"
+# LLM spend caps in USD; once reached, no new meeting starts (hold only).
+daily_budget_usd: "2.00"
+monthly_budget_usd: "20.00"
+# Extra daily headroom for the weekly coach reflection: it still runs while
+# today's spend is below daily_budget_usd plus this. Meetings keep the plain cap.
+reflection_budget_usd: "0.50"
+# A scheduled job claimed by a run that never finished is released after this long.
+stale_claim_minutes: 10
+# On a quiet morning the pre-market meeting is replaced by one manager check
+# (about 0.01 USD). Quiet means: holdings and the consideration list are the same
+# as after the last full meeting, no symbol moved move_pct since then, nothing is
+# queued, no other meeting ran and no earnings are near. The manager reads the
+# changes and headlines and may still call the full meeting. Every doubt runs it.
+quiet_check:
+  enabled: true
+  full_meeting_every_days: 3   # full on Monday: quiet allowed Tue and Wed, full Thu
+  move_pct: "0.03"
+  earnings_within_days: 2
+  headlines_per_symbol: 3
+  briefing_change_score: 7     # waiting news this high (or an urgent item a gate held back) forces the full meeting
+# The strategy library's shadow ledger: an equal share of each pool symbol a
+# strategy signals, open to open. A strategy is on trial until its live record
+# has min_live_days sessions and min_entries entries 5 sessions old; past that,
+# hitting below demote_hit_rate against SPY demotes it.
+strategy_lab:
+  cost_bps: "10"            # per buy and per sell, fees and slippage together
+  backtest_days: 250
+  min_live_days: 40
+  min_entries: 20
+  demote_hit_rate: "0.45"

@@ -1,0 +1,72 @@
+[project]
+name = "ai-trader"
+version = "0.1.0"
+license = "Apache-2.0"
+description = "Multi-agent trading meeting room with a hard-risk broker gateway"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "aiosqlite>=0.22",
+    "alphalens-reloaded>=0.5.1,<0.6",
+    "anthropic>=2.10,<3",
+    "defusedxml>=0.7.1",
+    "fastapi>=0.163,<1",
+    "httpx>=0.28",
+    "itsdangerous>=2.2,<3",
+    "langchain-core>=1.8,<2",
+    "langgraph>=1.2,<2",
+    "langgraph-checkpoint-sqlite>=3.1,<4",
+    "mcp>=2.3,<3",
+    "moomoo-api>=10.12",
+    "openai>=3.60,<4",
+    "pandas-market-calendars>=5.6",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "pyyaml>=6.0.3",
+    "ruamel-yaml>=0.18",
+    "uvicorn>=0.54",
+    "websockets>=15",
+    "yfinance>=1.8,<2",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "pre-commit>=4",
+    "pyright>=1.1.414",
+    "pytest>=9.2",
+    "pytest-asyncio>=1.5",
+    "ruff>=0.17",
+    "types-pyyaml>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = [".superpowers", "mcp_servers/data/breadth"]
+force-exclude = true
+
+[tool.ruff.lint]
+# Recommended core set plus project rules; see CONTRIBUTING.md.
+select = ["E", "F", "UP", "B", "SIM", "I", "DTZ", "ASYNC", "PT", "RUF", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# S (security) is only wanted for broker and config loading modules.
+"!{mcp_servers/broker/**,core/settings.py}" = ["S"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+include = ["core", "sizing", "mcp_servers", "meeting", "backend", "universe", "scheduler", "notify", "guard", "sim", "reflection", "newswatch", "trackrecord", "strategylab", "tests"]
+exclude = [".venv", ".superpowers", "mcp_servers/data/breadth"]
+strict = ["mcp_servers/broker", "sizing"]
+venvPath = "."
+venv = ".venv"

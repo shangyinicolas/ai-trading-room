@@ -1,0 +1,55 @@
+# Broker gateway settings. Copy to config/local/broker.yaml to use.
+
+# Which broker adapter to run: "fake" (an in-memory account) or "moomoo"
+# (moomoo OpenD paper trading only; needs the moomoo section below).
+adapter: fake
+# Port of the read-only MCP endpoint; listens on 127.0.0.1 only.
+readonly_port: 8765
+# Port of the trading MCP endpoint; listens on 127.0.0.1 only.
+trading_port: 8766
+# SQLite file for orders, fills and risk state, relative to the project root.
+db_path: data/trading.db
+# While this file exists no new positions are opened. Relative to the project root.
+stop_file: STOP
+# null: size positions and watch the circuit breakers on the whole broker
+# account; deposits and withdrawals are recorded so they never count as gains
+# or losses. A number (moomoo only): keep a virtual ledger of that much USD
+# built from the system's own fills, ignoring the rest of the account.
+virtual_capital_usd: null
+# Whether the broker accepts fractional share quantities.
+allow_fractional_shares: false
+# Seconds before a broker call is abandoned; an unanswered order send is then
+# marked uncertain until reconciled.
+broker_call_timeout_s: 10
+# Seconds between background polls that reconcile open orders with the broker.
+order_poll_interval_s: 5
+# Seconds an unconfirmed order must stay unknown to the broker before it is
+# treated as never sent and its decision may be retried.
+unconfirmed_order_grace_s: 120
+
+# Settings for the fake adapter.
+fake:
+  # Starting cash of the fake account.
+  initial_cash_usd: "10000"
+  # Starting quotes; tests and demos move them.
+  quotes_usd:
+    AAPL: "230.00"
+    MSFT: "480.00"
+    NVDA: "180.00"
+    SPY: "680.00"
+    QQQ: "610.00"
+    SH: "38.00"
+    PSQ: "33.00"
+  # Next earnings date per stock, e.g. NVDA: 2027-02-24
+  earnings_dates: {}
+
+# Settings for the moomoo adapter (used when adapter: moomoo).
+# moomoo:
+#   host: 127.0.0.1
+#   port: 11111
+#   # Paper trading only; REAL is refused.
+#   trd_env: SIMULATE
+#   # e.g. FUTUAU for moomoo Australia; leave out to let OpenD choose.
+#   security_firm: FUTUAU
+#   # Paper account id from OpenD; keep the real number in config/local only.
+#   acc_id: null

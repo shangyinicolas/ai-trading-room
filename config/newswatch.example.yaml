@@ -1,0 +1,137 @@
+# Real-time news monitor. Copy to config/local/newswatch.yaml and set
+# enabled: true to run it inside the backend. Alpaca keys (a free paper account
+# is enough) go in .env as ALPACA_KEY_ID and ALPACA_SECRET, never here.
+# Source URLs are fixed in the code; this file only switches sources and tunes them.
+enabled: false
+# SEC and BLS refuse requests that do not name a contact in the User-Agent.
+# Set it only in config/local (a name and an address you are happy to declare).
+# Without it, sec_edgar and bls stay off. Never commit a real value.
+# contact: "your name and address here"
+# Items older than this are stored but never rated (feeds repeat old entries).
+max_item_age_minutes: 120
+retention_days: 14
+near_duplicate_minutes: 180
+near_duplicate_similarity: 0.8
+exact_duplicate_hours: 24    # the same headline within this many hours is a duplicate
+queue_size: 500              # items waiting for triage; past it new ones are dropped
+purge_every_minutes: 60      # retention and briefing expiry run this often
+holdings_cache_s: 60         # holdings and the list are read at most this often
+fetch_timeout_s: 20          # one source fetch
+backoff_start_s: 5           # first wait after a source fails; doubles each time
+backoff_max_s: 300           # longest wait between restarts of a failing source
+sources:
+  alpaca:
+    enabled: true          # one WebSocket connection per account
+    backfill_items: 20     # REST read after each reconnect to cover a gap
+  fed:
+    enabled: true
+    interval_s: 60
+    feeds: [monetary, all]
+  white_house:
+    enabled: true
+    interval_s: 300        # a 500 KB feed; fetched with ETag
+  federal_register:
+    enabled: true
+    interval_s: 300
+    include_trade_notices: false   # ITA notices are mostly routine duty orders
+  ustr:
+    enabled: false         # feed answered 200 but its newest items were years old
+    interval_s: 600
+  sec_edgar:
+    enabled: false         # needs contact; 8-K filings of watched companies
+    interval_s: 60
+  bls:
+    enabled: false         # needs contact; heads-up before high-impact releases
+    refresh_minutes: 360
+    lead_minutes: 30
+    high_impact:
+      - Employment Situation
+      - Consumer Price Index
+      - Producer Price Index
+      - Job Openings and Labor Turnover
+      - Employment Cost Index
+earnings:
+  enabled: true
+  check_every_minutes: 60
+  days_ahead: 1            # 1: the day before and the day of; 0: the day only
+  # Case-insensitive regular expressions that mark a stock headline as results.
+  result_patterns:
+    - '\breports? (?:first|second|third|fourth|q[1-4])'
+    - '\bq[1-4] (?:eps|revenue|results|earnings)'
+    - '\b(?:beats?|misses?|tops?) (?:estimates|expectations)'
+    - '\beps\b'
+    - '\bguidance\b'
+    - '\b(?:raises?|lowers?|cuts?|boosts?) (?:[\w-]+ )?(?:outlook|forecast|guidance)'
+    - '\bresults of operations\b'
+    - '\bitem 2\.02\b'
+filter:
+  benchmarks: [SPY, QQQ, IWM, DIA]
+  mega_caps: [AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA]
+  # A headline with one of these passes even with no watched symbol.
+  keywords:
+    - tariff
+    - fomc
+    - federal reserve
+    - rate cut
+    - rate hike
+    - interest rate
+    - cpi
+    - inflation
+    - nonfarm
+    - payrolls
+    - jobs report
+    - unemployment
+    - government shutdown
+    - sanction
+    - recession
+    - treasury yield
+    - debt ceiling
+    - emergency
+    - trade war
+    - executive order
+  # Official items with one of these get the fail-safe score when the model
+  # cannot be used (budget reached, provider down, bad answer).
+  high_impact_keywords:
+    - tariff
+    - fomc
+    - rate cut
+    - rate hike
+    - interest rate
+    - federal funds
+    - nonfarm
+    - payrolls
+    - employment situation
+    - consumer price index
+    - government shutdown
+    - sanction
+    - national emergency
+  max_per_hour: 40         # items sent to the triage per hour
+  hard_cap_factor: 2       # held names and official items go up to this times max_per_hour
+triage:
+  # A model priced in pricing.yaml. Empty picks the cheapest one priced there.
+  model: claude-haiku-5-5
+  batch_size: 8
+  batch_wait_s: 20
+  timeout_s: 45
+  daily_budget_usd: "1.00"   # inside the shared daily and monthly LLM budgets, not on top of them
+  fail_safe_score: 8
+  default_rule_score: 3
+  max_listed_symbols: 30   # per group in the triage prompt; caps its size
+waker:
+  threshold: 8             # minimum score to alert
+  urgencies: [now, today]
+  window_start: "04:00"    # New York time; US pre-market opens at 4:00
+  window_end: "16:00"
+  trading_days_only: true
+  cooldown_minutes: 30
+  max_per_day: 6           # the shared LLM budgets are the real limit
+  briefing_threshold: 5    # lower scores wait for the next meeting only from here up
+  same_story_similarity: 0.6
+  notify: true             # push: headline, why it matters, what the room is doing
+  push_wait_s: 15          # the push waits this long for the manager check, then says it is still deciding
+  # Meeting kind started on an escalation; the first one meeting.yaml has.
+  meeting_kinds: [news, lite]
+  max_symbols: 3
+briefing:
+  max_items: 8             # items a meeting is shown, by score then recency
+  expire_hours: 18         # unseen queued items are dropped after this

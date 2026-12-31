@@ -1,0 +1,127 @@
+# How each meeting kind strings the coded stages together. Copy to
+# config/local/meeting.yaml to use. Checked at startup: execution needs a
+# portfolio_manager and a manager_report stage before it, inbox checkpoints
+# cannot be turned off, and a countdown must be above 0 seconds.
+# Who attends. Core roles are at every meeting; every other role a stage lists is
+# on the bench, and the manager calls bench roles in just before that stage.
+# Roles that run a stage alone must be core, and the analysts
+# stage needs at least one core role. Debates are invited as a whole group.
+attendance:
+  core: [manager, research_manager, trader, portfolio_manager, technical_analyst]
+  # Most bench analysts called in per symbol; debates and pinned roles do not count.
+  max_analyst_invites: 3
+  # Model the manager uses to call roles in; null uses the manager's own model.
+  # Each call waits at most 15 s (less if llm_timeout_s is lower); in a lite
+  # meeting up to two such calls per symbol come out of meeting_timeout_s.
+  dispatch_model: null
+  # Longest wait for one attendance checkpoint (less if llm_timeout_s is lower).
+  checkpoint_timeout_s: 15
+# The coach's weekly reflection. By hand it can run any time from
+# the growth page; the daily and monthly LLM budgets apply either way.
+reflection:
+  enabled: true
+  weekday: 4            # 0 is Monday; 4 is Friday
+  at: "16:30"           # New York time
+  coach: coach
+  lookback_days: 7
+  max_interviews: 3
+  max_lessons_per_role: 5
+  lesson_max_chars: 200
+  lesson_ttl_days: 30
+  prompt_growth_limit: 0.2   # a rewritten prompt may grow at most 20%
+  use_user_feedback: true    # the coach reads your @role messages and interviews those roles first
+  feedback_max_items: 30     # most such messages shown to the coach per reflection
+  lesson_min_sample: 20      # scored 1-day calls a role needs before an outcome lesson; 0 is off
+  lessons_need_approval: [portfolio_manager, trader]   # their lessons wait for you on the growth page
+# A provider failing this many times in a row (connection errors, timeouts, rate
+# limits, overload, server errors) is paused: its roles are absent at once instead
+# of waiting out their timeout, you get one push notice, and scheduled meetings
+# wait while a core role's provider is paused. After the pause one trial call
+# goes through.
+provider_breaker:
+  failures: 3
+  pause_minutes: 15
+# Failed role calls: retry by reason, then record who was missing. A rejected
+# key or an empty balance is never retried (a push tells you instead).
+recovery:
+  enabled: true
+  retry_budget_s: 90
+  alert_cooldown_minutes: 60
+  # Backup models, in order, for when a role's own provider keeps failing. Each
+  # must be priced in pricing.yaml; one whose provider has no key in .env, or is
+  # the provider that just failed, is skipped. Empty means no backup.
+  # Example: fallback_models: [gpt-6-luna, deepseek-flash]
+  fallback_models: []
+  rules:
+    timeout: {retries: 1, wait_s: 0}
+    rate_limit: {retries: 1, wait_s: 10}
+    overloaded: {retries: 1, wait_s: 5}
+    connection: {retries: 1, wait_s: 2}
+    bad_answer: {retries: 1, wait_s: 0}
+meetings:
+  # Full pre-market meeting, once a day; orders queue until the open.
+  premarket:
+    debate_rounds: 2
+    countdown_s: null
+    # Analysts must back every claim with a data tool result.
+    require_grounded_reports: true
+    # Analysts see their own last 3 calls on the symbol before they report.
+    track_record_in_briefing: true
+    # max_list_rounds: 3     # choose again while nothing opened; raise meeting_timeout_s with it
+    llm_timeout_s: 90
+    meeting_timeout_s: 300
+    stages:
+      - {kind: manager_open, roles: [manager]}
+      - {kind: list_review, roles: [research_manager]}
+      - {kind: analysts, roles: [technical_analyst, fundamentals_analyst, news_analyst, sentiment_analyst]}
+      - {kind: debate, roles: [bull_researcher, bear_researcher]}
+      - {kind: research_manager, roles: [research_manager]}
+      - {kind: trader, roles: [trader]}
+      - {kind: risk_debate, roles: [aggressive_risk, conservative_risk, neutral_risk]}
+      - {kind: portfolio_manager, roles: [portfolio_manager]}
+      - {kind: manager_report, roles: [manager]}
+      - {kind: execution, roles: [execution]}
+      - {kind: manager_followup, roles: [manager]}
+      - {kind: manager_close, roles: [manager]}
+  # Short intraday or overnight meeting on a trigger; 30 s countdown before orders.
+  lite:
+    debate_rounds: 1
+    countdown_s: 30
+    require_grounded_reports: true
+    track_record_in_briefing: true
+    llm_timeout_s: 60
+    meeting_timeout_s: 300
+    stages:
+      - {kind: manager_open, roles: [manager]}
+      - {kind: analysts, roles: [technical_analyst, fundamentals_analyst, news_analyst]}
+      - {kind: debate, roles: [bull_researcher, bear_researcher]}
+      - {kind: research_manager, roles: [research_manager]}
+      - {kind: trader, roles: [trader]}
+      - {kind: portfolio_manager, roles: [portfolio_manager]}
+      - {kind: manager_report, roles: [manager]}
+      - {kind: countdown, roles: [manager]}
+      - {kind: execution, roles: [execution]}
+      - {kind: manager_followup, roles: [manager]}
+      - {kind: manager_close, roles: [manager]}
+  # Started by the news monitor when the manager's check says a high-scoring item
+  # needs a look. The triggering news is quoted to the
+  # manager and the analysts. Same rules as lite: 30 s countdown before orders.
+  news:
+    debate_rounds: 1
+    countdown_s: 30
+    require_grounded_reports: true
+    track_record_in_briefing: true
+    llm_timeout_s: 60
+    meeting_timeout_s: 300
+    stages:
+      - {kind: manager_open, roles: [manager]}
+      - {kind: analysts, roles: [technical_analyst, news_analyst, fundamentals_analyst]}
+      - {kind: debate, roles: [bull_researcher, bear_researcher]}
+      - {kind: research_manager, roles: [research_manager]}
+      - {kind: trader, roles: [trader]}
+      - {kind: portfolio_manager, roles: [portfolio_manager]}
+      - {kind: manager_report, roles: [manager]}
+      - {kind: countdown, roles: [manager]}
+      - {kind: execution, roles: [execution]}
+      - {kind: manager_followup, roles: [manager]}
+      - {kind: manager_close, roles: [manager]}

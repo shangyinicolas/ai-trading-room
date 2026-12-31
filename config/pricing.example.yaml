@@ -1,0 +1,62 @@
+# LLM prices in USD per million tokens, and the AUD rate used for reports.
+# Copy to config/local/pricing.yaml to use.
+# Input and output prices match the 2026-11-18 design (section 6A.2) and the
+# model table in Anthropic's claude-api skill (cached 2026-11-03). Cache-read
+# prices for Sonnet 5.5 and Opus 5.5 come from that table; the Haiku 5.5 one is
+# an assumption (10% of input). Haiku 5.5 prompts over 100K tokens cost more
+# ($0.50 / $2.50). Check the official pricing page before relying on these.
+# cache_write_per_mtok_usd is optional; unset means 1.25x the input price
+# (Anthropic's 5-minute cache write price).
+models:
+  claude-sonnet-5-5:
+    input_per_mtok_usd: "2"
+    output_per_mtok_usd: "10"
+    cache_read_per_mtok_usd: "0.10"
+  claude-haiku-5-5:
+    input_per_mtok_usd: "0.10"
+    output_per_mtok_usd: "0.50"
+    cache_read_per_mtok_usd: "0.01"
+  claude-opus-5-5:
+    input_per_mtok_usd: "4"
+    output_per_mtok_usd: "20"
+    cache_read_per_mtok_usd: "0.20"
+  # Other providers (provider: says who serves the model; without it, anthropic).
+  # Standard-tier prices from each provider's official pricing page, read
+  # 2026-11-29; prices change, check them before relying on these.
+  # OpenAI (developers.openai.com/api/docs/pricing):
+  gpt-6.1-terra:
+    provider: openai
+    input_per_mtok_usd: "1.00"
+    output_per_mtok_usd: "5.00"
+    cache_read_per_mtok_usd: "0.05"
+  gpt-6-luna:
+    provider: openai
+    input_per_mtok_usd: "0.10"
+    output_per_mtok_usd: "0.50"
+    cache_read_per_mtok_usd: "0.01"
+  # Google Gemini (aistudio.google.com/docs/pricing, paid tier). 3.8 Flash is
+  # at this price until 2026-12-31; from 2027-01-01 it is 1.50 / 7.50 / 0.15.
+  gemini-3.8-flash:
+    provider: gemini
+    input_per_mtok_usd: "0.75"
+    output_per_mtok_usd: "3.75"
+    cache_read_per_mtok_usd: "0.075"
+  gemini-3.5-flash-lite:
+    provider: gemini
+    input_per_mtok_usd: "0.30"
+    output_per_mtok_usd: "2.50"
+    cache_read_per_mtok_usd: "0.03"
+  # DeepSeek (api-docs.deepseek.com/quick_start/pricing): peak prices; off-peak
+  # hours cost half, so these never undercount.
+  deepseek-flash:
+    provider: deepseek
+    input_per_mtok_usd: "0.30"
+    output_per_mtok_usd: "1.20"
+    cache_read_per_mtok_usd: "0.006"
+  deepseek-v4-pro:
+    provider: deepseek
+    input_per_mtok_usd: "1.32"
+    output_per_mtok_usd: "3.96"
+    cache_read_per_mtok_usd: "0.044"
+# Example exchange rate; update it to a current rate.
+usd_to_aud: "1.55"

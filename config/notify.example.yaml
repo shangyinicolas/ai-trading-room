@@ -1,0 +1,11 @@
+# Push message settings. Optional: copy to config/local/notify.yaml to change
+# them; without that file the defaults below apply.
+# Telegram: how the finished-meeting push is written, and replying from your phone.
+telegram:
+  role_line_chars: 140      # longest summary of a role's last words
+  # inbound:
+  #   enabled: false          # read your replies; only your own chat is listened to
+  #   window_hours: 12        # a message that is not a reply goes to a meeting this recent
+  #   reply_timeout_s: 120    # how long to wait for a role's answer
+  #   max_per_hour: 20        # most messages taken from you per hour
+  #   poll_timeout_s: 30      # one Telegram long poll

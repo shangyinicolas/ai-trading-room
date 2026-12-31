@@ -1,0 +1,170 @@
+# ai-trader containers: one image, several processes (docs/docker.md).
+#
+# Profiles (pick exactly one of sim / full, tailscale is optional on top):
+#   sim        backend-sim only, with the embedded fake broker (simulation stage)
+#   full       backend + broker + guard (real moomoo stage; OpenD runs on the host)
+#   tailscale  Tailscale sidecar that exposes the page on your tailnet
+#
+#   docker compose --profile sim up -d
+#   docker compose --profile full --profile tailscale up -d
+#
+# CI starts the sim profile; full and tailscale are not covered by CI.
+
+x-image: &image
+  image: ai-trader:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+x-common: &common
+  <<: *image
+  env_file: .env
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 20s
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+x-backend: &backend
+  <<: *common
+  environment:
+    # Inside the container the server must listen on all interfaces; the
+    # published port below is bound to 127.0.0.1 on the host only.
+    AI_TRADER_BIND_HOST: 0.0.0.0
+  ports:
+    - "127.0.0.1:8000:8000"
+  volumes:
+    # Writable: the settings and roles pages save yaml and prompts here.
+    - ./config/local:/app/config/local
+    - backend_data:/app/data
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 60s
+  deploy:
+    resources:
+      limits:
+        cpus: "1.0"
+        memory: 1g
+
+services:
+  # Simulation stage: the fake broker runs inside this one process.
+  backend-sim:
+    <<: *backend
+    profiles: [sim]
+    command: ["python", "-m", "backend", "--embedded-fake-broker"]
+    networks:
+      default:
+        aliases: [backend]
+
+  # Real moomoo stage: talks to the broker container over MCP.
+  backend:
+    <<: *backend
+    profiles: [full]
+    command: ["python", "-m", "backend"]
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  broker:
+    <<: *common
+    profiles: [full]
+    command: ["python", "-m", "mcp_servers.broker"]
+    environment:
+      # Reachable by the other containers on the compose network only: the
+      # broker ports are not published to the host.
+      AI_TRADER_BIND_HOST: 0.0.0.0
+    extra_hosts:
+      # OpenD stays on the host; set moomoo.host to host.docker.internal.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config/local:/app/config/local:ro
+      - broker_data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 8765), 3).close()"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+
+  guard:
+    <<: *common
+    profiles: [full]
+    command: ["python", "-m", "guard"]
+    depends_on:
+      broker:
+        condition: service_healthy
+    volumes:
+      - ./config/local:/app/config/local:ro
+      - guard_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-m", "guard.health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
+
+  # Optional: puts the page on your tailnet. TS_AUTHKEY goes in .env only.
+  tailscale:
+    image: tailscale/tailscale:v1.78.1
+    profiles: [tailscale]
+    restart: unless-stopped
+    init: true
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_HOSTNAME: ai-trader
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_SOCKET: /tmp/tailscaled.sock
+      TS_SERVE_CONFIG: /config/tailscale-serve.json
+    volumes:
+      - tailscale_state:/var/lib/tailscale
+      - ./deploy/tailscale-serve.json:/config/tailscale-serve.json:ro
+    healthcheck:
+      test: ["CMD", "tailscale", "--socket=/tmp/tailscaled.sock", "status", "--peers=false"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128m
+
+# Each SQLite file has exactly one writer: backend_data (meetings.db,
+# checkpoints.db, and trading.db only with the embedded fake broker),
+# broker_data (trading.db), guard_data (guard.db).
+volumes:
+  backend_data:
+  broker_data:
+  guard_data:
+  tailscale_state:

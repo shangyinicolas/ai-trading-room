@@ -1,0 +1,43 @@
+# Hard-risk and sizing parameters. Copy to config/local/risk.yaml to use.
+# Fractions are written as strings: "0.02" means 2%. Change them only by editing
+# this file; the meeting chat cannot change them.
+
+# Stop opening new positions for the rest of the day at this loss from the day's start.
+daily_loss_halt_pct: "0.02"
+# Halt all buying at this drawdown from the highest equity; needs a manual reset.
+max_drawdown_halt_pct: "0.10"
+# Largest weight of one stock, as a fraction of equity.
+stock_max_weight_pct: "0.20"
+# Largest weight of one ETF.
+etf_max_weight_pct: "0.25"
+# Largest combined weight of the stocks and sector ETFs (all but the core ETF);
+# "1" means no limit of its own.
+stocks_total_max_pct: "1"
+# Largest weight of one 1x inverse ETF.
+inverse_etf_max_weight_pct: "0.05"
+# Largest combined weight of all inverse ETFs.
+inverse_etf_total_max_pct: "0.08"
+# Cash that is never spent.
+cash_hard_floor_pct: "0.10"
+# Extra cash that only Buy-rated openings may spend.
+cash_reserve_pct: "0.10"
+# Most positions held at once, inverse ETFs included.
+max_positions: 5
+# Most opening (buy) orders per New York trading day.
+max_opening_orders_per_day: 5
+# Largest gap between a limit price and the latest quote.
+limit_price_max_deviation_pct: "0.01"
+# Quotes older than this many seconds are rejected.
+quote_max_age_s: 30
+# No new position in a stock this many trading days before its earnings.
+earnings_blackout_trading_days: 2
+# No new position in a symbol for this many trading days after a stop-out.
+stop_out_cooldown_trading_days: 2
+# Skip rebalancing trades smaller than this fraction of equity.
+rebalance_min_delta_pct: "0.02"
+# Stop loss at entry minus this many ATR(14).
+stop_loss_atr_multiple: "2"
+# Take profit at entry plus this many ATR(14).
+take_profit_atr_multiple: "3"
+# Close inverse ETFs after holding them this many trading days.
+inverse_etf_max_holding_trading_days: 5

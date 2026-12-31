@@ -1,0 +1,80 @@
+# The same checks as the local pre-commit hooks, plus a Docker build.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: secret scan (the range this change adds)
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+        env:
+          PRE_COMMIT_FROM_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PRE_COMMIT_TO_REF: ${{ github.sha }}
+        run: uv run python scripts/check_secrets.py
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run pyright
+      - run: uv run pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # Not `npm ci`: the lock file lacks two optional packages Linux wants
+      # (@emnapi/core and runtime). `npm install` keeps every locked version.
+      - run: npm install --no-audit --no-fund --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: example configuration
+        run: |
+          mkdir -p config/local
+          for f in config/*.example.yaml; do
+            cp "$f" "config/local/$(basename "$f" .example.yaml).yaml"
+          done
+          chmod -R a+rwX config/local
+          {
+            echo "AI_TRADER_WEB_PASSWORD=$(openssl rand -hex 16)"  # secret-scan: ignore
+            echo "AI_TRADER_SESSION_SECRET=$(openssl rand -hex 32)"  # secret-scan: ignore
+          } > .env
+      - run: docker compose --profile sim up -d --build --wait --wait-timeout 180
+      - run: curl -fsS http://127.0.0.1:8000/api/health
+      - if: failure()
+        run: docker compose --profile sim logs

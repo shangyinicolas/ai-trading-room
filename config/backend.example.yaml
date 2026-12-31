@@ -1,0 +1,20 @@
+# Backend (web meeting room) settings. Copy to config/local/backend.yaml to use.
+# Secrets (web password, cookie signing key, API key) live in .env, not here.
+
+# Always 127.0.0.1; reach the page from other devices through Tailscale.
+host: 127.0.0.1
+# Port of the web page and API.
+port: 8000
+# Where meetings.db and checkpoints.db are kept, relative to the project root.
+data_dir: data
+# The broker gateway's read-only and trading MCP endpoints (see broker.yaml).
+broker_readonly_url: http://127.0.0.1:8765/mcp
+broker_trading_url: http://127.0.0.1:8766/mcp
+# fake: free scripted roles. real: each role calls its model's provider as
+# pricing.yaml says (keys in .env); anthropic is the older name for real.
+llm: fake
+# Let the web page start meetings by hand (useful before the scheduler exists).
+allow_manual_meetings: true
+# Host names the page may be opened under. Add the machine's Tailscale name
+# (for example my-pc.tail1234.ts.net) to open it from the phone.
+allowed_hosts: [127.0.0.1, localhost]

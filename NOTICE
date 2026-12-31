@@ -1,0 +1,22 @@
+AI Trading Room
+Copyright 2026 shangyinicolas
+
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+Third-party material in this repository
+---------------------------------------
+
+mcp_servers/data/breadth/
+  Market breadth calculators copied, with changes noted in each file, from
+  tradermonty/claude-trading-skills (market-breadth-analyzer).
+  Copyright (c) 2026 TraderMonty, MIT License. The full license text is in
+  mcp_servers/data/breadth/LICENSE.tradermonty.
+
+strategylab/strategies/
+  Trading rules implemented in Python from their publicly described formulas.
+  Each module names the TradingView script that describes the rule, its author
+  and how this version differs. No Pine Script source is included. The script
+  names belong to their authors, who do not endorse this project.
+
+Market data, news and prices are not part of this repository. They are fetched
+at run time from the services the user configures, under those services' terms.

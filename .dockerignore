@@ -1,0 +1,41 @@
+# Keep secrets, personal config, data and tooling out of the build context.
+# The Dockerfile also copies only the folders it needs; this is the second lock.
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Personal config and data
+config/local
+data
+STOP
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+logs
+*.log
+
+# Tooling and caches
+.git
+.gitignore
+.venv
+node_modules
+web/node_modules
+web/dist
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.pyright
+.coverage
+htmlcov
+
+# Not needed at run time (no *.md rule: prompts/ and skills/ hold needed .md files)
+.superpowers
+docs
+tests
+.github
+.claude
+.worktrees

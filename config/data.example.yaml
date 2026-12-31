@@ -1,0 +1,27 @@
+# Market data sources. Copy to config/local/data.yaml to use.
+
+# Quotes from moomoo OpenD first (needs OpenD running and logged in).
+moomoo_enabled: true
+moomoo_host: 127.0.0.1
+moomoo_port: 11111
+# yfinance: quotes when moomoo cannot answer, plus fundamentals and news.
+# Free, unofficial and sometimes unstable.
+yfinance_enabled: true
+# Market breadth CSVs published by tradermonty (public, no key).
+breadth_detail_url: https://tradermonty.github.io/market-breadth-analysis/market_breadth_data.csv
+breadth_summary_url: https://tradermonty.github.io/market-breadth-analysis/market_breadth_summary.csv
+# Downloaded data is cached here (never committed).
+cache_dir: data/cache
+# Seconds before a data request is abandoned.
+request_timeout_s: 15
+# Most headlines and daily bars one request may return, and the bars read for
+# the indicators (the 200-day average needs 200).
+max_news_items: 20
+max_bars: 250
+indicator_history_days: 250
+# After a moomoo timeout its calls are skipped this long.
+moomoo_cool_down_s: 60
+# Breadth data older than this many trading days is reported as stale.
+breadth_max_stale_trading_days: 5
+# The broker gateway's read-only endpoint (see broker.yaml), for risk-status.
+broker_readonly_url: http://127.0.0.1:8765/mcp
