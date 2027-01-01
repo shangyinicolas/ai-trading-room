@@ -3,11 +3,12 @@
 import random
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 
 from core.clock import FixedClock
-from newswatch.fetch import FetchError
+from newswatch.fetch import Fetched, FetchError
 from newswatch.models import Category, NewsItem
 from newswatch.probe import format_report, run_probe
 from newswatch.rules import WatchSets
@@ -21,6 +22,7 @@ from newswatch.sources.base import (
 from newswatch.sources.bls import BLS_CALENDAR_URL, BlsCalendarSource
 from newswatch.sources.fake import FakeReplaySource
 from newswatch.sources.feeds import (
+    FED_RETRY_S,
     FED_URLS,
     FEDERAL_REGISTER_URL,
     SEC_CURRENT_URL,
@@ -84,6 +86,61 @@ async def test_first_poll_is_backlog_and_not_counted_for_latency() -> None:
     await source.poll_once(Collect())
     assert source.health.items_seen == 2
     assert source.health.median_latency_s is None
+
+
+class Flaky(FakeFetcher):
+    """Fails the first ``failures`` reads of one address, then answers."""
+
+    def __init__(self, url: str, failures: int) -> None:
+        super().__init__({address: RSS for address in FED_URLS.values()})
+        self.etags = {address: '"v1"' for address in FED_URLS.values()}
+        self._url = url
+        self._failures = failures
+
+    async def get(self, url: str, **kwargs: Any) -> Fetched:
+        if url == self._url and self._failures > 0:
+            self._failures -= 1
+            raise FetchError("host answered 404")
+        return await super().get(url, **kwargs)
+
+
+async def test_fed_reads_again_after_a_passing_404() -> None:
+    sleeps = Sleeps()
+    source = FedSource(
+        ["monetary"], 60, Flaky(FED_URLS["monetary"], 1), clock(), sleeps
+    )
+    assert await source.poll_once(Collect()) == 2
+    assert sleeps.durations == [FED_RETRY_S]
+    assert source.health.state == "ok"
+
+
+async def test_one_failing_fed_feed_does_not_lose_the_other_ones_news() -> None:
+    fetcher = Flaky(FED_URLS["all"], 2)
+    source = FedSource(["monetary", "all"], 60, fetcher, clock(), Sleeps())
+    sink = Collect()
+    assert await source.poll_once(sink) == 2
+    assert source.health.note == "all: host answered 404"
+    await source.poll_once(sink)
+    assert source.health.note == ""
+    assert len(sink.items) == 2
+
+
+async def test_fed_is_down_only_when_every_feed_fails() -> None:
+    fetcher = Flaky(FED_URLS["monetary"], 2)
+    source = FedSource(["monetary"], 60, fetcher, clock(), Sleeps())
+    with pytest.raises(FetchError, match="monetary: host answered 404"):
+        await source.poll_once(Collect())
+
+
+async def test_unreadable_fed_feed_is_read_in_full_next_time() -> None:
+    url = FED_URLS["monetary"]
+    fetcher = FakeFetcher({url: b"<broken"})
+    fetcher.etags[url] = '"v1"'
+    source = FedSource(["monetary"], 60, fetcher, clock(), Sleeps())
+    with pytest.raises(FetchError):
+        await source.poll_once(Collect())
+    fetcher.answers[url] = RSS
+    assert await source.poll_once(Collect()) == 2
 
 
 async def test_white_house_source_marks_items_policy() -> None:

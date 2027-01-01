@@ -16,11 +16,18 @@ from mcp.client import Client
 from mcp.server import MCPServer
 
 from core.calendar import TradingCalendar
-from core.clock import SystemClock
+from core.clock import Clock, SystemClock
 from core.paths import project_root
+from core.secrets import Secrets, load_secrets
 from core.settings import load_settings
+from mcp_servers.data.alpaca_news import ALPACA_NEWS_HOSTS, AlpacaNewsReader
 from mcp_servers.data.breadth_source import BreadthSource
-from mcp_servers.data.fallback import FallbackQuotes, QuoteSource
+from mcp_servers.data.fallback import (
+    FallbackNews,
+    FallbackQuotes,
+    NewsReader,
+    QuoteSource,
+)
 from mcp_servers.data.moomoo_source import MoomooQuoteSource, default_context_factory
 from mcp_servers.data.servers import (
     build_fundamentals_server,
@@ -32,8 +39,12 @@ from mcp_servers.data.servers import (
 from mcp_servers.data.settings import DataSettings
 from mcp_servers.data.social_source import SocialSource
 from mcp_servers.data.yfinance_source import YFinanceSource
+from newswatch.fetch import HttpFetcher
 
 PROJECT_ROOT = project_root()
+# A meeting waits 30 s for one data call, so both news sources must fit in that.
+_YAHOO_NEWS_TIMEOUT_S = 15.0
+_ALPACA_NEWS_TIMEOUT_S = 10.0
 SERVERS = ("market-data", "fundamentals", "news", "social", "risk-status")
 
 
@@ -52,6 +63,24 @@ class McpBrokerRisk:
         if result.is_error or result.structured_content is None:
             return {"unavailable": True, "reason": "broker error", "source": "broker"}
         return {**result.structured_content, "source": "broker"}
+
+
+def news_reader(settings: DataSettings, secrets: Secrets, clock: Clock) -> NewsReader:
+    """Yahoo, with Alpaca behind it when its keys are in .env."""
+    wait_s = settings.request_timeout_s
+    yahoo = YFinanceSource(
+        clock=clock, call_timeout_s=min(wait_s, _YAHOO_NEWS_TIMEOUT_S)
+    )
+    if secrets.alpaca_key_id is None or secrets.alpaca_secret is None:
+        return yahoo
+    timeout_s = min(wait_s, _ALPACA_NEWS_TIMEOUT_S)
+    fetcher = HttpFetcher(
+        httpx.AsyncClient(timeout=timeout_s), ALPACA_NEWS_HOSTS, timeout_s=timeout_s
+    )
+    return FallbackNews(
+        yahoo,
+        AlpacaNewsReader(secrets.alpaca_key_id, secrets.alpaca_secret, fetcher, clock),
+    )
 
 
 def build_server(name: str, config_dir: Path) -> MCPServer:
@@ -88,7 +117,8 @@ def build_server(name: str, config_dir: Path) -> MCPServer:
     if name == "fundamentals":
         return build_fundamentals_server(yf)
     if name == "news":
-        return build_news_server(yf, max_items=settings.max_news_items)
+        reader = news_reader(settings, load_secrets(PROJECT_ROOT / ".env"), clock)
+        return build_news_server(reader, max_items=settings.max_news_items)
     if name == "social":
         return build_social_server(
             SocialSource(
