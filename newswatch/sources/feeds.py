@@ -12,10 +12,11 @@ from collections.abc import Awaitable, Callable, Collection
 from datetime import datetime
 
 from core.clock import NEW_YORK, Clock
-from newswatch.fetch import Fetcher
+from newswatch.fetch import Fetcher, FetchError
 from newswatch.models import Category, NewsItem
 from newswatch.parsers import (
     Entry,
+    FeedError,
     clean_text,
     parse_atom,
     parse_federal_register,
@@ -30,6 +31,9 @@ FED_URLS = {
     "monetary": "https://www.federalreserve.gov/feeds/press_monetary.xml",
     "all": "https://www.federalreserve.gov/feeds/press_all.xml",
 }
+FED_RETRY_S = 5.0
+"""The Fed's site now and then answers one request with a 404 and the next one
+normally, so a failed read is tried once more after this pause."""
 WHITE_HOUSE_URL = "https://www.whitehouse.gov/presidential-actions/feed/"
 FEDERAL_REGISTER_URL = "https://www.federalregister.gov/api/v1/documents.json"
 USTR_URL = "https://ustr.gov/rss.xml"
@@ -106,17 +110,44 @@ class FedSource(_FeedSource):
         sleep: Sleeper = asyncio.sleep,
     ) -> None:
         super().__init__("fed", interval_s, fetcher, clock, sleep)
-        self._urls = [FED_URLS[feed] for feed in feeds if feed in FED_URLS]
+        self._urls = {feed: FED_URLS[feed] for feed in feeds if feed in FED_URLS}
+
+    async def _entries(self, url: str) -> list[Entry]:
+        try:
+            body = await self._conditional(url)
+        except FetchError as error:
+            logger.info("fed feed failed, trying once more (%s)", error)
+            await self._sleep(FED_RETRY_S)
+            body = await self._conditional(url)
+        if body is None:
+            return []
+        try:
+            return parse_rss(body)
+        except FeedError:
+            # Unread, so the next poll must not be told "nothing changed".
+            self._etags.pop(url, None)
+            raise
 
     async def fetch(self) -> list[NewsItem]:
+        """Each feed is read on its own: one failing must not lose what another
+        just delivered, as that one would answer "not modified" next time."""
         items: list[NewsItem] = []
-        for url in self._urls:
-            body = await self._conditional(url)
-            if body is not None:
-                items += [
-                    self._item(entry, Category.MACRO, official=True)
-                    for entry in parse_rss(body)
-                ]
+        failures: list[str] = []
+        for feed, url in self._urls.items():
+            try:
+                entries = await self._entries(url)
+            except (FetchError, FeedError) as error:
+                failures.append(f"{feed}: {error}")
+                continue
+            items += [
+                self._item(entry, Category.MACRO, official=True) for entry in entries
+            ]
+        note = "; ".join(failures)
+        if failures and len(failures) == len(self._urls):
+            raise FetchError(note)
+        if note and note != self.health.note:
+            logger.warning("fed: some feeds failed (%s)", note)
+        self.health.note = note
         return items
 
 

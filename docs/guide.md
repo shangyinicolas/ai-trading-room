@@ -44,7 +44,8 @@ Analysts only speak from data they fetched through the data MCP servers
 cite a real tool result is dropped. To turn the servers on, copy
 `config/data.example.yaml` to `config/local/data.yaml`. Quotes come from moomoo
 OpenD when it is running (default `127.0.0.1:11111`) and fall back to yfinance;
-fundamentals and news come from yfinance. Without `data.yaml` the backend still
+fundamentals and news come from yfinance, and news falls back to Alpaca when
+`ALPACA_KEY_ID` and `ALPACA_SECRET` are in `.env`. Without `data.yaml` the backend still
 starts, but analysts report themselves absent.
 
 The backend starts the servers as child processes (in-process with

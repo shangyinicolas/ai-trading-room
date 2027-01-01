@@ -5,7 +5,8 @@ moomoo_enabled: true
 moomoo_host: 127.0.0.1
 moomoo_port: 11111
 # yfinance: quotes when moomoo cannot answer, plus fundamentals and news.
-# Free, unofficial and sometimes unstable.
+# Free, unofficial and sometimes unstable. With the Alpaca keys in .env, Alpaca
+# answers when Yahoo has no news for a symbol or cannot be read.
 yfinance_enabled: true
 # Market breadth CSVs published by tradermonty (public, no key).
 breadth_detail_url: https://tradermonty.github.io/market-breadth-analysis/market_breadth_data.csv

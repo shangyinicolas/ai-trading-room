@@ -12,7 +12,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict
 from core.clock import require_aware
 from core.settings import StrictDecimal
 
-Source = Literal["moomoo", "yfinance", "tradermonty", "broker", "apewisdom"]
+Source = Literal["moomoo", "yfinance", "alpaca", "tradermonty", "broker", "apewisdom"]
 AwareDatetime = Annotated[datetime, AfterValidator(require_aware)]
 
 

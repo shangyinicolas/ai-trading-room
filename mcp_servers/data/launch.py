@@ -7,6 +7,7 @@ skipped: its roles then report missing data instead of the meeting failing.
 """
 
 import logging
+import os
 import sys
 from contextlib import AsyncExitStack
 from pathlib import Path
@@ -23,6 +24,7 @@ from mcp_servers.data.servers import build_risk_status_server
 from mcp_servers.data.settings import DataSettings
 
 logger = logging.getLogger(__name__)
+_NEWS_KEYS = ("ALPACA_KEY_ID", "ALPACA_SECRET")
 
 
 class ClientRisk:
@@ -47,12 +49,18 @@ def server_params(name: str) -> StdioServerParameters:
     MCP passes a child only a few safe variables, so numpy's thread count is set
     here again: by default it reserves about 380 MB per process on 12 threads. The
     child also has to be told where this installation keeps its settings.
+
+    Only the news server gets the Alpaca keys, for an installation that sets them
+    in the environment instead of .env.
     """
+    env = {"OPENBLAS_NUM_THREADS": "1", HOME_ENV: str(project_root())}
+    if name == "news":
+        env |= {key: os.environ[key] for key in _NEWS_KEYS if os.environ.get(key)}
     return StdioServerParameters(
         command=sys.executable,
         args=["-m", "mcp_servers.data", name],
         cwd=CODE_ROOT,
-        env={"OPENBLAS_NUM_THREADS": "1", HOME_ENV: str(project_root())},
+        env=env,
     )
 
 
