@@ -64,6 +64,8 @@ beforeEach(() => {
     cash_usd: "0",
     equity_usd: "0",
     effective_equity_usd: "0",
+    net_pnl_usd: "-25.50",
+    net_pnl_pct: "-0.0026",
     broker: "fake",
   });
   mocks.reflections.mockResolvedValue({ pending: 3 });
@@ -91,6 +93,7 @@ describe("TopBar", () => {
       ["Mind sphere", "sphere"],
       ["Opinion river", "river"],
       ["Team", "team"],
+      ["P&L", "pnl"],
       [/Growth/, "growth"],
       ["News", "news"],
       ["Settings", "settings"],
@@ -144,6 +147,13 @@ describe("TopBar", () => {
     expect(await screen.findByText(/1\.50/)).toBeTruthy();
     expect(screen.queryByText("Paper")).toBeNull();
     expect(screen.queryByText("Real money")).toBeNull();
+  });
+
+  it("shows the total profit or loss and opens its page", async () => {
+    const onNavigate = vi.fn();
+    render(<Harness onNavigate={onNavigate} />);
+    fireEvent.click(await screen.findByText("-$25.50"));
+    expect(onNavigate).toHaveBeenLastCalledWith("pnl");
   });
 
   it("flips the theme and remembers it", async () => {

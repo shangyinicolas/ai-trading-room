@@ -13,6 +13,7 @@ import type {
   MeetingDetailOut,
   MeetingOut,
   NewsListOut,
+  PortfolioOut,
   PromptOut,
   ProposalOut,
   ReflectionsOut,
@@ -137,6 +138,7 @@ export const api = {
   strategies: () => request<StrategiesOut>("/api/strategies"),
   costs: (window: CostsOut["window"]) =>
     request<CostsOut>(`/api/costs?window=${window}`),
+  portfolio: () => request<PortfolioOut>("/api/portfolio"),
   watchlist: () => request<WatchlistOut>("/api/watchlist"),
   seedWatchlist: () => post<WatchlistOut>("/api/watchlist/seed", {}),
   undoChange: (changeId: number) =>

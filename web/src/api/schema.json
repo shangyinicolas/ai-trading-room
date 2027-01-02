@@ -1709,6 +1709,155 @@
       "title": "PinsIn",
       "type": "object"
     },
+    "PortfolioOut": {
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "capital_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Capital Usd"
+        },
+        "cash_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Usd"
+        },
+        "closed": {
+          "items": {
+            "$ref": "#/$defs/SymbolPnlOut"
+          },
+          "title": "Closed",
+          "type": "array"
+        },
+        "core_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Core Usd"
+        },
+        "equity_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equity Usd"
+        },
+        "holdings": {
+          "items": {
+            "$ref": "#/$defs/SymbolPnlOut"
+          },
+          "title": "Holdings",
+          "type": "array"
+        },
+        "llm_cost_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Llm Cost Usd"
+        },
+        "net_pct": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net Pct"
+        },
+        "net_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net Usd"
+        },
+        "realised_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Realised Usd"
+        },
+        "stocks_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stocks Usd"
+        },
+        "unrealised_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unrealised Usd"
+        }
+      },
+      "required": [
+        "available",
+        "holdings",
+        "closed"
+      ],
+      "title": "PortfolioOut",
+      "type": "object"
+    },
     "PremarketJobOut": {
       "properties": {
         "meeting_id": {
@@ -2954,6 +3103,30 @@
         "llm_cost_usd": {
           "title": "Llm Cost Usd",
           "type": "string"
+        },
+        "net_pnl_pct": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net Pnl Pct"
+        },
+        "net_pnl_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net Pnl Usd"
         }
       },
       "required": [
@@ -2994,6 +3167,129 @@
         "created_at"
       ],
       "title": "SymbolLessonOut",
+      "type": "object"
+    },
+    "SymbolPnlOut": {
+      "properties": {
+        "avg_cost_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Avg Cost Usd"
+        },
+        "is_core": {
+          "title": "Is Core",
+          "type": "boolean"
+        },
+        "market_value_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Market Value Usd"
+        },
+        "matches_fills": {
+          "title": "Matches Fills",
+          "type": "boolean"
+        },
+        "price_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Price Usd"
+        },
+        "qty": {
+          "title": "Qty",
+          "type": "string"
+        },
+        "realised_usd": {
+          "title": "Realised Usd",
+          "type": "string"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        },
+        "total_pct": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Pct"
+        },
+        "total_usd": {
+          "title": "Total Usd",
+          "type": "string"
+        },
+        "trades": {
+          "items": {
+            "$ref": "#/$defs/TradeOut"
+          },
+          "title": "Trades",
+          "type": "array"
+        },
+        "unrealised_pct": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unrealised Pct"
+        },
+        "unrealised_usd": {
+          "title": "Unrealised Usd",
+          "type": "string"
+        },
+        "weight_pct": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Weight Pct"
+        }
+      },
+      "required": [
+        "symbol",
+        "is_core",
+        "qty",
+        "avg_cost_usd",
+        "price_usd",
+        "market_value_usd",
+        "weight_pct",
+        "unrealised_usd",
+        "unrealised_pct",
+        "realised_usd",
+        "total_usd",
+        "total_pct",
+        "matches_fills",
+        "trades"
+      ],
+      "title": "SymbolPnlOut",
       "type": "object"
     },
     "SymbolRecord": {
@@ -3121,6 +3417,47 @@
         "record"
       ],
       "title": "TrackRecordOut",
+      "type": "object"
+    },
+    "TradeOut": {
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "price_usd": {
+          "title": "Price Usd",
+          "type": "string"
+        },
+        "qty": {
+          "title": "Qty",
+          "type": "string"
+        },
+        "realised_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Realised Usd"
+        },
+        "side": {
+          "title": "Side",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "side",
+        "qty",
+        "price_usd",
+        "realised_usd"
+      ],
+      "title": "TradeOut",
       "type": "object"
     },
     "TurnOut": {
@@ -3496,6 +3833,9 @@
     "news_sources": {
       "$ref": "#/$defs/SourcesOut"
     },
+    "portfolio": {
+      "$ref": "#/$defs/PortfolioOut"
+    },
     "prompt": {
       "$ref": "#/$defs/PromptOut"
     },
@@ -3609,7 +3949,8 @@
     "news_briefing",
     "track_record",
     "strategies",
-    "costs"
+    "costs",
+    "portfolio"
   ],
   "title": "WebApi",
   "type": "object"

@@ -15,6 +15,7 @@ from backend.config_admin.api import config_router
 from backend.costs import costs_router
 from backend.news import news_router
 from backend.origins import same_origin_middleware
+from backend.portfolio import portfolio_router
 from backend.reflection import reflection_router
 from backend.schedule import schedule_router
 from backend.services import AppServices
@@ -90,6 +91,7 @@ def create_app(
     app.include_router(track_record_router())
     app.include_router(strategies_router())
     app.include_router(costs_router())
+    app.include_router(portfolio_router())
     app.include_router(news_router())
     app.include_router(ws_router())
 

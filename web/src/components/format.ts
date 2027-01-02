@@ -26,6 +26,24 @@ export function money(value: string | null | undefined): string {
   return fraction === undefined ? grouped : `${grouped}.${fraction}`;
 }
 
+/** A profit or loss string with its sign in front of the dollar. */
+export function signedMoney(value: string): string {
+  if (value.startsWith("-")) return `-$${money(value.slice(1))}`;
+  return Number(value) === 0 ? `$${money(value)}` : `+$${money(value)}`;
+}
+
+/** A gain or loss fraction as a percentage with its sign. */
+export function signedPercent(fraction: string): string {
+  const value = Number(fraction) * 100;
+  return `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
+}
+
+/** Text colour for a gain, a loss or nothing; the sign says it too. */
+export function gainTone(value: string): string {
+  const n = Number(value);
+  return n > 0 ? "text-up" : n < 0 ? "text-down" : "text-fg";
+}
+
 export function text(value: unknown): string {
   if (typeof value === "string") return value;
   return JSON.stringify(value);

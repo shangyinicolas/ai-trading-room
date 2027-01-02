@@ -30,6 +30,11 @@ Logging out only clears the cookie on that device. If a device is lost,
 change `AI_TRADER_WEB_PASSWORD` (or `AI_TRADER_SESSION_SECRET`) in `.env` and
 restart the backend: every existing session stops working.
 
+The **P&L** page shows the total profit or loss, what each symbol made or lost,
+and its fills. The total takes off the cost of model calls. Broker fees are not
+recorded, so they are not taken off. If you also trade the same account by hand,
+the symbols concerned are marked: those trades are not in the realised figures.
+
 After changing backend models the page uses, regenerate its types:
 
 ```

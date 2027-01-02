@@ -183,6 +183,37 @@ const en = {
   strategyLibraryHelp:
     "Nine long-only rules based on popular public TradingView scripts. Their signals go into a shadow ledger, never into orders: an equal share of each pool symbol they signal, open to open, after {bps} bp per trade. Trial numbers come from the backtest.",
   noStrategies: "No strategy ranking yet, it is computed after the close",
+  pnlPage: "P&L",
+  pnlHelp:
+    "What the account has gained or lost since the start, and where it came from. Prices are the broker's latest.",
+  pnlTotal: "Total after AI cost",
+  pnlRealised: "Realised",
+  pnlRealisedHelp: "from shares sold",
+  pnlUnrealised: "Unrealised",
+  pnlUnrealisedHelp: "on shares still held",
+  pnlAiCost: "AI cost",
+  pnlAiCostHelp: "all model calls",
+  pnlCapital: "Money put in",
+  pnlStocks: "Stock picks",
+  pnlCore: "Core ETF",
+  pnlHoldings: "Holdings",
+  pnlClosed: "Sold",
+  pnlNoHoldings: "Nothing held right now.",
+  pnlNone: "No trades yet. The first fill shows up here.",
+  pnlUnavailable:
+    "The broker gateway does not answer, so there is nothing to show yet. This page tries again by itself.",
+  pnlShares: "{n} shares",
+  pnlCostPrice: "cost {cost} → now {price}",
+  pnlSoldOut: "sold out",
+  pnlValue: "Value",
+  pnlWeight: "Share of account",
+  pnlTrades: "Fills",
+  pnlBuy: "Buy",
+  pnlSell: "Sell",
+  pnlOutside:
+    "The quantity held does not match the system's own fills, so trades made outside it are missing from the realised figure.",
+  pnlNote:
+    "Realised figures use average cost. Broker fees are not recorded, so they are not taken off. Rows are before AI cost.",
   costByModel: "Spending by model",
   costByModelHelp:
     "What each model cost in the window. Compare models by cost per meeting, not per call: a seat moved to another model shows both below.",

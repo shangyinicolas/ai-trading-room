@@ -1,6 +1,7 @@
 import { LogOut, Menu, Moon, Plug, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { SummaryOut } from "../api/types.gen";
+import { gainTone, signedMoney, signedPercent } from "../components/format";
 import { useI18n } from "../i18n";
 import type { Theme } from "../theme";
 import { NAV_ITEMS, type View } from "./nav";
@@ -16,9 +17,9 @@ export interface TopBarProps {
   live: boolean;
 }
 
-const COMPACT_QUERY = "(max-width: 767px)";
+const COMPACT_QUERY = "(max-width: 1023px)";
 
-/** True on phone-width screens, where the nav folds into a menu. */
+/** True on phones and small tablets, where the nav folds into a menu. */
 function useCompact(): boolean {
   const query = () =>
     typeof window.matchMedia === "function" &&
@@ -80,15 +81,18 @@ export function TopBar({
           setOpen(false);
           onNavigate(item.view);
         }}
-        className={`relative flex h-11 items-center gap-2 rounded-full px-4 text-sm transition-colors ${
+        className={`relative flex h-11 min-w-11 items-center gap-2 rounded-full px-3 text-sm whitespace-nowrap transition-colors ${
           current
             ? "bg-accent/15 font-semibold text-accent"
             : "text-muted hover:bg-surface-2 hover:text-fg"
-        } ${compact ? "w-full justify-start" : ""}`}
+        } ${compact ? "w-full justify-start" : "justify-center"}`}
       >
         <Icon size={16} />
-        {/* Six pages do not fit as words until the bar is wide. */}
-        <span className={compact ? "" : "hidden xl:inline"}>
+        {/* The pages do not fit as words until the bar is wide; the current
+            one always says its name. */}
+        <span
+          className={compact || current ? "" : "hidden min-[1440px]:inline"}
+        >
           {t(item.label)}
         </span>
         {item.view === "growth" && pending > 0 && (
@@ -151,12 +155,30 @@ export function TopBar({
             </span>
           )
         )}
+        {summary?.net_pnl_usd && (
+          <button
+            type="button"
+            onClick={() => onNavigate("pnl")}
+            title={t("pnlTotal")}
+            className="num hidden rounded-full px-2 py-1 text-xs transition-colors hover:bg-surface-2 md:inline"
+          >
+            <span className="mr-1 text-subtle">{t("pnlPage")}</span>
+            <span className={`font-semibold ${gainTone(summary.net_pnl_usd)}`}>
+              {signedMoney(summary.net_pnl_usd)}
+            </span>
+            {summary.net_pnl_pct && (
+              <span className="ml-1 hidden text-muted lg:inline">
+                {signedPercent(summary.net_pnl_pct)}
+              </span>
+            )}
+          </button>
+        )}
         {summary && (
           <button
             type="button"
             onClick={() => onNavigate("growth")}
             title={t("costByModel")}
-            className="num hidden rounded-full px-2 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-fg md:inline"
+            className="num hidden rounded-full px-2 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-fg min-[1700px]:inline"
           >
             <span className="mr-1 text-subtle">{t("spendToday")}</span>$
             {Number(summary.llm_cost_usd).toFixed(2)}

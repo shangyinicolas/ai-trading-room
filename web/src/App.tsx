@@ -6,6 +6,7 @@ import { GrowthPage } from "./growth/GrowthPage";
 import { SpherePage } from "./mind/SpherePage";
 import { NewsPage } from "./news/NewsPage";
 import TeamPage from "./people/TeamPage";
+import { PnlPage } from "./pnl/PnlPage";
 import { RiverPage } from "./river/RiverPage";
 import { SettingsPage } from "./settings/SettingsPage";
 import { AppShell } from "./shell/AppShell";
@@ -57,6 +58,8 @@ export function App() {
             <SettingsPage />
           ) : view === "team" ? (
             <TeamPage onNavigate={navigate} />
+          ) : view === "pnl" ? (
+            <PnlPage />
           ) : view === "growth" ? (
             <GrowthPage />
           ) : view === "news" ? (

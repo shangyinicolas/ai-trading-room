@@ -47,7 +47,7 @@ import type { View } from "../shell/nav";
 import { useMeetingSocket } from "../state/useMeetingSocket";
 import { ChatPanel } from "./ChatPanel";
 import { Drawer } from "./Drawer";
-import { money } from "./format";
+import { gainTone, money, signedMoney } from "./format";
 import { HistoryPanel } from "./HistoryPanel";
 import { MeetingList } from "./MeetingList";
 import { MessageInput } from "./MessageInput";
@@ -525,9 +525,17 @@ export function MeetingRoom({ onLoggedOut, onNavigate, onOpenSphere }: Props) {
         <div className="min-w-0 flex-1">{selector}</div>
         {buttons}
       </div>
-      <div className="num flex justify-between font-mono text-[11px] text-[var(--r-ink3)]">
+      <div className="num flex flex-wrap justify-between gap-x-3 gap-y-0.5 font-mono text-[11px] text-[var(--r-ink3)]">
         {summary && (
           <>
+            {summary.net_pnl_usd && (
+              <span>
+                {t("pnlPage")}{" "}
+                <b className={`text-xs ${gainTone(summary.net_pnl_usd)}`}>
+                  {signedMoney(summary.net_pnl_usd.split(".")[0] ?? "0")}
+                </b>
+              </span>
+            )}
             <span>
               {t("equity")}{" "}
               <b className="text-xs text-[var(--r-ink)]">

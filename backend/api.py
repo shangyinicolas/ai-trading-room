@@ -3,6 +3,7 @@
 Money goes out as decimal strings; the page only displays it.
 """
 
+import contextlib
 from datetime import datetime
 from typing import Annotated
 
@@ -10,6 +11,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 
 from backend.auth import Session
+from backend.portfolio import read_portfolio
 from backend.services import AppServices, budget_refusal
 from backend.watchlist import SeedFailedError, WatchlistOut
 from meeting.broker_gateway import BrokerGatewayError
@@ -58,6 +60,9 @@ class SummaryOut(BaseModel):
     """The gateway's broker kind; None while the gateway does not answer."""
     llm_cost_usd: str
     llm_cost_aud: str
+    net_pnl_usd: str | None = None
+    """Everything trading gained or lost, less the LLM cost."""
+    net_pnl_pct: str | None = None
 
 
 class StartMeetingIn(BaseModel):
@@ -161,6 +166,7 @@ def api_router() -> APIRouter:
     async def summary(request: Request, _: Session) -> SummaryOut:  # pyright: ignore[reportUnusedFunction]
         services = _services(request)
         usd, aud = await services.store.llm_cost_totals()
+        account = None
         try:
             account = await services.readonly.get_account()
             cash, equity, effective, broker = (
@@ -171,6 +177,12 @@ def api_router() -> APIRouter:
             )
         except BrokerGatewayError:
             cash = equity = effective = broker = None
+        net_usd = net_pct = None
+        if account is not None:
+            # The account alone is still worth showing when the fills fail.
+            with contextlib.suppress(BrokerGatewayError):
+                result = await read_portfolio(services, account, usd)
+                net_usd, net_pct = result.net_usd, result.net_pct
         return SummaryOut(
             cash_usd=cash,
             equity_usd=equity,
@@ -178,6 +190,8 @@ def api_router() -> APIRouter:
             broker=broker,
             llm_cost_usd=str(usd),
             llm_cost_aud=str(aud),
+            net_pnl_usd=net_usd,
+            net_pnl_pct=net_pct,
         )
 
     @router.post("/meetings")

@@ -40,6 +40,8 @@ strategy.</sub>
   change the decision before it is sent.
 - **It keeps score.** Past calls are scored against SPY, and a coach reviews
   finished meetings and proposes changes for you to approve.
+- **See what you made.** The P&L page shows the total after AI cost and what each
+  symbol gained or lost, down to every fill.
 - **Mix models.** Give each role its own model from Anthropic, OpenAI, Gemini or
   DeepSeek, with daily and monthly budgets.
 - **Free to try.** The default setup uses scripted roles and a fake broker: no API
