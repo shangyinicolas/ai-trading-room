@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from backend.watchlist import ListService
 from core.clock import NEW_YORK
-from meeting.broker_gateway import BrokerGateway
+from meeting.broker_gateway import McpBrokerGateway
 from meeting.config import MeetingConfig, RolesConfig
 from meeting.events import EventLog
 from meeting.runner import MeetingRunner
@@ -37,7 +37,7 @@ class AppServices:
     runner: MeetingRunner
     roles: RolesConfig
     meetings: MeetingConfig
-    readonly: BrokerGateway
+    readonly: McpBrokerGateway
     """Read-only broker access for the summary bar; the web layer never trades."""
     allow_manual_meetings: bool
     lists: ListService

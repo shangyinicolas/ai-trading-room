@@ -1,6 +1,6 @@
 [project]
 name = "ai-trader"
-version = "0.2.2"
+version = "0.2.3"
 license = "Apache-2.0"
 description = "Multi-agent trading meeting room with a hard-risk broker gateway"
 readme = "README.md"

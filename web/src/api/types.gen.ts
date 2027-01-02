@@ -191,6 +191,38 @@ export type NewestItemAt = string | null;
 export type Note1 = string;
 export type State = string;
 export type Sources = SourceOut[];
+export type Available = boolean;
+export type CapitalUsd = string | null;
+export type CashUsd = string | null;
+export type AvgCostUsd = string | null;
+export type IsCore = boolean;
+export type MarketValueUsd = string | null;
+export type MatchesFills = boolean;
+export type PriceUsd = string | null;
+export type Qty = string;
+export type RealisedUsd = string;
+export type Symbol1 = string;
+export type TotalPct = string | null;
+export type TotalUsd1 = string;
+export type At2 = string;
+export type PriceUsd1 = string;
+export type Qty1 = string;
+export type RealisedUsd1 = string | null;
+export type Side = string;
+export type Trades = TradeOut[];
+export type UnrealisedPct = string | null;
+export type UnrealisedUsd = string;
+export type WeightPct = string | null;
+export type Closed = SymbolPnlOut[];
+export type CoreUsd = string | null;
+export type EquityUsd = string | null;
+export type Holdings = SymbolPnlOut[];
+export type LlmCostUsd1 = string | null;
+export type NetPct = string | null;
+export type NetUsd = string | null;
+export type RealisedUsd2 = string | null;
+export type StocksUsd = string | null;
+export type UnrealisedUsd1 = string | null;
 export type IsCustom = boolean;
 export type Key = string;
 export type Text2 = string;
@@ -208,7 +240,7 @@ export type ReplacedText = string | null;
 export type Result = string | null;
 export type RoleId1 = string;
 export type Status2 = string;
-export type Available = boolean;
+export type Available1 = boolean;
 export type Pending = number;
 export type Reason5 = string | null;
 export type Error = string | null;
@@ -225,7 +257,7 @@ export type Interviews = InterviewOut[];
 export type Action = string;
 export type LessonId = number;
 export type RoleId3 = string;
-export type Symbol1 = string | null;
+export type Symbol2 = string | null;
 export type Text4 = string;
 export type LessonChanges = LessonChangeOut[];
 export type Notes = string[];
@@ -248,7 +280,7 @@ export type Roles1 = RoleLessonsOut[];
 export type Running = boolean;
 export type CreatedAt3 = string;
 export type LessonId2 = number;
-export type Symbol2 = string;
+export type Symbol3 = string;
 export type Text6 = string;
 export type SymbolLessons = SymbolLessonOut[];
 export type DisplayName4 = string;
@@ -332,11 +364,13 @@ export type Status5 = "trial" | "active" | "demoted";
 export type Strategies = StrategyRecord[];
 export type Symbols4 = string[];
 export type Broker = string | null;
-export type CashUsd = string | null;
+export type CashUsd1 = string | null;
 export type EffectiveEquityUsd = string | null;
-export type EquityUsd = string | null;
+export type EquityUsd1 = string | null;
 export type LlmCostAud1 = string;
-export type LlmCostUsd1 = string;
+export type LlmCostUsd2 = string;
+export type NetPnlPct = string | null;
+export type NetPnlUsd = string | null;
 export type ComputedAt1 = string;
 export type FirstEntryDay = string | null;
 export type Horizons = number[];
@@ -370,7 +404,7 @@ export type Returns = (number | null)[];
 export type Signal = number;
 export type Status6 = string[];
 export type Outcomes = CallOutcome[];
-export type Symbol3 = string;
+export type Symbol4 = string;
 export type Symbols5 = SymbolRecord[];
 export type Roles4 = RoleRecord[];
 export type SkippedSymbols1 = string[];
@@ -380,14 +414,14 @@ export type ChangeId = number;
 export type CreatedAt4 = string;
 export type Reason7 = string;
 export type Source1 = string;
-export type Symbol4 = string;
+export type Symbol5 = string;
 export type Undoable = boolean;
 export type Changes1 = ListChangeOut[];
 export type Held = boolean;
 export type Kind7 = "etf" | "stock" | "other";
 export type Reason8 = string;
 export type Sector = string | null;
-export type Symbol5 = string;
+export type Symbol6 = string;
 export type Entries1 = ListEntryOut[];
 export type SchedulerOn = boolean;
 export type SeededAt = string | null;
@@ -413,6 +447,7 @@ export interface WebApi {
   news_alerts: AlertListOut;
   news_briefing: BriefingOut;
   news_sources: SourcesOut;
+  portfolio: PortfolioOut;
   prompt: PromptOut;
   proposal: ProposalOut;
   reflections: ReflectionsOut;
@@ -720,6 +755,44 @@ export interface SourceOut {
   note: Note1;
   state: State;
 }
+export interface PortfolioOut {
+  available: Available;
+  capital_usd?: CapitalUsd;
+  cash_usd?: CashUsd;
+  closed: Closed;
+  core_usd?: CoreUsd;
+  equity_usd?: EquityUsd;
+  holdings: Holdings;
+  llm_cost_usd?: LlmCostUsd1;
+  net_pct?: NetPct;
+  net_usd?: NetUsd;
+  realised_usd?: RealisedUsd2;
+  stocks_usd?: StocksUsd;
+  unrealised_usd?: UnrealisedUsd1;
+}
+export interface SymbolPnlOut {
+  avg_cost_usd: AvgCostUsd;
+  is_core: IsCore;
+  market_value_usd: MarketValueUsd;
+  matches_fills: MatchesFills;
+  price_usd: PriceUsd;
+  qty: Qty;
+  realised_usd: RealisedUsd;
+  symbol: Symbol1;
+  total_pct: TotalPct;
+  total_usd: TotalUsd1;
+  trades: Trades;
+  unrealised_pct: UnrealisedPct;
+  unrealised_usd: UnrealisedUsd;
+  weight_pct: WeightPct;
+}
+export interface TradeOut {
+  at: At2;
+  price_usd: PriceUsd1;
+  qty: Qty1;
+  realised_usd: RealisedUsd1;
+  side: Side;
+}
 export interface PromptOut {
   is_custom: IsCustom;
   key: Key;
@@ -742,7 +815,7 @@ export interface ProposalOut {
   status: Status2;
 }
 export interface ReflectionsOut {
-  available: Available;
+  available: Available1;
   pending: Pending;
   reason: Reason5;
   reflections: Reflections;
@@ -779,7 +852,7 @@ export interface LessonChangeOut {
   action: Action;
   lesson_id: LessonId;
   role_id: RoleId3;
-  symbol?: Symbol1;
+  symbol?: Symbol2;
   text: Text4;
 }
 export interface RoleLessonsOut {
@@ -797,7 +870,7 @@ export interface LessonOut {
 export interface SymbolLessonOut {
   created_at: CreatedAt3;
   lesson_id: LessonId2;
-  symbol: Symbol2;
+  symbol: Symbol3;
   text: Text6;
 }
 export interface RolesOut {
@@ -932,11 +1005,13 @@ export interface SourceInfo {
 }
 export interface SummaryOut {
   broker: Broker;
-  cash_usd: CashUsd;
+  cash_usd: CashUsd1;
   effective_equity_usd: EffectiveEquityUsd;
-  equity_usd: EquityUsd;
+  equity_usd: EquityUsd1;
   llm_cost_aud: LlmCostAud1;
-  llm_cost_usd: LlmCostUsd1;
+  llm_cost_usd: LlmCostUsd2;
+  net_pnl_pct?: NetPnlPct;
+  net_pnl_usd?: NetPnlUsd;
 }
 export interface TrackRecordOut {
   record: TrackRecord | null;
@@ -976,7 +1051,7 @@ export interface SymbolRecord {
   calls: Calls3;
   horizons: Horizons2;
   outcomes: Outcomes;
-  symbol: Symbol3;
+  symbol: Symbol4;
 }
 export interface CallOutcome {
   entry_day: EntryDay;
@@ -1001,7 +1076,7 @@ export interface ListChangeOut {
   created_at: CreatedAt4;
   reason: Reason7;
   source: Source1;
-  symbol: Symbol4;
+  symbol: Symbol5;
   undoable: Undoable;
 }
 export interface ListEntryOut {
@@ -1009,5 +1084,5 @@ export interface ListEntryOut {
   kind: Kind7;
   reason: Reason8;
   sector: Sector;
-  symbol: Symbol5;
+  symbol: Symbol6;
 }

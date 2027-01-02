@@ -34,6 +34,7 @@ from backend.config_admin.api import (
 from backend.config_admin.prompts import PromptOut
 from backend.costs import CostsOut
 from backend.news import AlertListOut, BriefingOut, NewsListOut, SourcesOut
+from backend.portfolio import PortfolioOut
 from backend.protocol import ClientMessage, ServerMessage
 from backend.reflection import ProposalOut, ReflectionsOut, StartedReflectionOut
 from backend.schedule import ScheduleTodayOut
@@ -83,6 +84,7 @@ class WebApi(BaseModel):
     track_record: TrackRecordOut
     strategies: StrategiesOut
     costs: CostsOut
+    portfolio: PortfolioOut
 
 
 def build_schema() -> dict[str, Any]:

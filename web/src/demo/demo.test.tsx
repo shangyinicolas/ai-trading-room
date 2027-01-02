@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Event, MeetingOut, ServerMessage } from "../api/types.gen";
+import type {
+  Event,
+  MeetingOut,
+  PortfolioOut,
+  ServerMessage,
+  SummaryOut,
+} from "../api/types.gen";
 import { DemoApp } from "./DemoApp";
 import raw from "./recording.json";
 import { DEMO_NOTE, DemoServer, demoSocket, type Recording } from "./server";
@@ -73,6 +79,15 @@ test("the recording holds no local paths, headlines or article links", () => {
   // toBe(false), so a failure does not print the whole recording.
   const events = JSON.stringify(recording.events);
   expect(/"(summary|url)":"/.test(events)).toBe(false);
+});
+
+test("the made-up holdings agree with the top bar", () => {
+  const { get } = recording;
+  const portfolio = get["/api/portfolio"] as PortfolioOut;
+  const summary = get["/api/summary"] as SummaryOut;
+  expect(portfolio.holdings.length).toBeGreaterThan(0);
+  expect(summary.net_pnl_usd).toBe(portfolio.net_usd);
+  expect(summary.equity_usd).toBe(portfolio.equity_usd);
 });
 
 test("the page opens the live meeting on its own", async () => {

@@ -6,12 +6,14 @@ import {
   SlidersHorizontal,
   Sparkles,
   Users,
+  Wallet,
   Waves,
 } from "lucide-react";
 import type { Key } from "../i18n";
 
 export type View =
   | "room"
+  | "pnl"
   | "sphere"
   | "river"
   | "team"
@@ -28,6 +30,7 @@ export interface NavItem {
 /** The top bar's pages, in order. */
 export const NAV_ITEMS: NavItem[] = [
   { view: "room", label: "navRoom", icon: MessagesSquare },
+  { view: "pnl", label: "pnlPage", icon: Wallet },
   { view: "sphere", label: "navSphere", icon: Orbit },
   { view: "river", label: "navRiver", icon: Waves },
   { view: "team", label: "navTeam", icon: Users },
