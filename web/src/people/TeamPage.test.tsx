@@ -330,7 +330,7 @@ describe("TeamPage", () => {
     page();
     fireEvent.click(await screen.findByText("Trader", {}, SLOW));
     const drawer = await screen.findByRole("dialog");
-    fireEvent.change(within(drawer).getByLabelText("Model"), {
+    fireEvent.change(await within(drawer).findByLabelText("Model"), {
       target: { value: "claude-sonnet-5-5" },
     });
     fireEvent.click(within(drawer).getByRole("button", { name: "Save roles" }));
